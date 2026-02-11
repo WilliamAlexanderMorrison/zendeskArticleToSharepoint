@@ -1,0 +1,59 @@
+# Dependencies
+node_modules
+
+# Environment files with credentials
+.env
+.env.local
+.env.development
+.env.production
+packages/backend/.env
+packages/frontend/.env
+packages/frontend/.env.development
+
+# Build outputs
+dist
+build
+*.tsbuildinfo
+packages/*/dist
+packages/*/build
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+packages/backend/logs
+
+# Testing
+coverage
+*.lcov
+.nyc_output
+
+# Temporary files
+temp
+tmp
+*.tmp
+*.temp
+.cache
+packages/backend/temp
+
+# IDE and Editor files
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea
+*.swp
+*.swo
+*~
+.DS_Store
+
+# OS files
+Thumbs.db
+desktop.ini
+
+# Test scripts with credentials
+test-sharepoint-auth.ps1
