@@ -24,6 +24,22 @@ jest.mock('../websocket/MigrationWebSocket');
 // Get mocked constructor
 const MockedMigrationService = MigrationService as jest.MockedClass<typeof MigrationService>;
 
+// Helper function to create test migration config
+function createTestMigrationConfig(articleIds: string[], options: any = {}) {
+  return {
+    selectedArticles: articleIds,
+    sharePointUpload: { enabled: true },
+    localExport: {
+      enabled: false,
+      exportPath: '',
+      fileFormat: 'html' as const,
+      overwriteExisting: false,
+      validateAfterWrite: false,
+    },
+    options,
+  };
+}
+
 describe('Migration API Integration Tests', () => {
   let app: Express;
   let server: Server;
@@ -67,15 +83,25 @@ describe('Migration API Integration Tests', () => {
 
       MockedMigrationService.mockImplementation(() => mockMigration as any);
 
+      const config = {
+        selectedArticles: ['123', '456', '789'],
+        sharePointUpload: { enabled: true },
+        localExport: {
+          enabled: false,
+          exportPath: '',
+          fileFormat: 'html' as const,
+          overwriteExisting: false,
+          validateAfterWrite: false,
+        },
+        options: {
+          verifyIntegrity: true,
+          batchSize: 10,
+        },
+      };
+
       const response = await request(app)
         .post('/api/migration/start')
-        .send({
-          articleIds: ['123', '456', '789'],
-          options: {
-            verifyUploads: true,
-            batchSize: 10,
-          },
-        });
+        .send({ config });
 
       expect(response.status).toBe(200);
       expect(response.body).toEqual({
@@ -87,34 +113,37 @@ describe('Migration API Integration Tests', () => {
         },
       });
 
-      expect(mockMigration.startMigration).toHaveBeenCalledWith(
-        ['123', '456', '789'],
-        { verifyUploads: true, batchSize: 10 }
-      );
+      expect(mockMigration.startMigration).toHaveBeenCalledWith(config);
       expect(mockWsServer.registerMigration).toHaveBeenCalledWith(mockMigration);
     });
 
-    it('should handle missing articleIds', async () => {
+    it('should handle missing config', async () => {
       const response = await request(app)
         .post('/api/migration/start')
-        .send({
-          options: {},
-        });
+        .send({});
 
       expect(response.status).toBe(400);
     });
 
-    it('should reject empty articleIds array', async () => {
+    it('should reject empty selectedArticles array', async () => {
+      const config = {
+        selectedArticles: [],
+        sharePointUpload: { enabled: true },
+        localExport: {
+          enabled: false,
+          exportPath: '',
+          fileFormat: 'html' as const,
+          overwriteExisting: false,
+          validateAfterWrite: false,
+        },
+      };
+
       const response = await request(app)
         .post('/api/migration/start')
-        .send({
-          articleIds: [],
-          options: {},
-        });
+        .send({ config });
 
       expect(response.status).toBe(400);
       expect(response.body.success).toBe(false);
-      expect(response.body.error).toBe('articleIds array cannot be empty');
     });
   });
 
@@ -141,7 +170,7 @@ describe('Migration API Integration Tests', () => {
       // Start migration first
       await request(app)
         .post('/api/migration/start')
-        .send({ articleIds: ['1', '2', '3'], options: {} });
+        .send({ config: createTestMigrationConfig(['1', '2', '3']) });
 
       // Get status
       const response = await request(app)
@@ -181,7 +210,7 @@ describe('Migration API Integration Tests', () => {
       // Start migration first
       await request(app)
         .post('/api/migration/start')
-        .send({ articleIds: ['1', '2', '3'], options: {} });
+        .send({ config: createTestMigrationConfig(['1', '2', '3']) });
 
       // Cancel migration
       const response = await request(app)
@@ -215,7 +244,7 @@ describe('Migration API Integration Tests', () => {
       // Start migration first
       await request(app)
         .post('/api/migration/start')
-        .send({ articleIds: ['1', '2', '3'], options: {} });
+        .send({ config: createTestMigrationConfig(['1', '2', '3']) });
 
       // Retry failed articles
       const response = await request(app)
@@ -264,7 +293,7 @@ describe('Migration API Integration Tests', () => {
       // Start migration first
       await request(app)
         .post('/api/migration/start')
-        .send({ articleIds: ['1', '2', '3'], options: {} });
+        .send({ config: createTestMigrationConfig(['1', '2', '3']) });
 
       // Get logs
       const response = await request(app)
@@ -300,7 +329,7 @@ describe('Migration API Integration Tests', () => {
       // Start migration first
       await request(app)
         .post('/api/migration/start')
-        .send({ articleIds: ['1', '2', '3'], options: {} });
+        .send({ config: createTestMigrationConfig(['1', '2', '3']) });
 
       // Delete migration
       const response = await request(app)
@@ -325,7 +354,7 @@ describe('Migration API Integration Tests', () => {
       // Start migration first
       await request(app)
         .post('/api/migration/start')
-        .send({ articleIds: ['1', '2', '3'], options: {} });
+        .send({ config: createTestMigrationConfig(['1', '2', '3']) });
 
       // Try to delete active migration
       const response = await request(app)
@@ -396,7 +425,7 @@ describe('Migration API Integration Tests', () => {
       // 1. Start migration
       const startResponse = await request(app)
         .post('/api/migration/start')
-        .send({ articleIds: ['1', '2', '3'], options: {} });
+        .send({ config: createTestMigrationConfig(['1', '2', '3']) });
 
       expect(startResponse.status).toBe(200);
       expect(startResponse.body.data.migrationId).toBe('12345678-1234-1234-1234-123456789abc');
@@ -461,7 +490,7 @@ describe('Migration API Integration Tests', () => {
       // Start migration
       await request(app)
         .post('/api/migration/start')
-        .send({ articleIds: ['1', '2', '3', '4', '5'], options: {} });
+        .send({ config: createTestMigrationConfig(['1', '2', '3', '4', '5']) });
 
       // Check status with errors
       const statusResponse = await request(app)
@@ -490,7 +519,7 @@ describe('Migration API Integration Tests', () => {
       // Start migration (should not throw, error handled internally)
       const response = await request(app)
         .post('/api/migration/start')
-        .send({ articleIds: ['1', '2', '3'], options: {} });
+        .send({ config: createTestMigrationConfig(['1', '2', '3']) });
 
       expect(response.status).toBe(200);
       expect(response.body.success).toBe(true);
@@ -520,9 +549,9 @@ describe('Migration API Integration Tests', () => {
 
       // Start multiple migrations concurrently
       const [response1, response2, response3] = await Promise.all([
-        request(app).post('/api/migration/start').send({ articleIds: ['1', '2'], options: {} }),
-        request(app).post('/api/migration/start').send({ articleIds: ['3', '4'], options: {} }),
-        request(app).post('/api/migration/start').send({ articleIds: ['5', '6'], options: {} }),
+        request(app).post('/api/migration/start').send({ config: createTestMigrationConfig(['1', '2']) }),
+        request(app).post('/api/migration/start').send({ config: createTestMigrationConfig(['3', '4']) }),
+        request(app).post('/api/migration/start').send({ config: createTestMigrationConfig(['5', '6']) }),
       ]);
 
       expect(response1.status).toBe(200);
@@ -579,9 +608,9 @@ describe('Migration API Integration Tests', () => {
 
       // Start three migrations, second one will fail
       const [response1, response2, response3] = await Promise.all([
-        request(app).post('/api/migration/start').send({ articleIds: ['1', '2'], options: {} }),
-        request(app).post('/api/migration/start').send({ articleIds: ['3', '4'], options: {} }),
-        request(app).post('/api/migration/start').send({ articleIds: ['5', '6'], options: {} }),
+        request(app).post('/api/migration/start').send({ config: createTestMigrationConfig(['1', '2']) }),
+        request(app).post('/api/migration/start').send({ config: createTestMigrationConfig(['3', '4']) }),
+        request(app).post('/api/migration/start').send({ config: createTestMigrationConfig(['5', '6']) }),
       ]);
 
       // All should start successfully (errors happen during execution)
@@ -641,7 +670,7 @@ describe('Migration API Integration Tests', () => {
       // Start migration
       await request(app)
         .post('/api/migration/start')
-        .send({ articleIds: ['1', '2', '3'], options: {} });
+        .send({ config: createTestMigrationConfig(['1', '2', '3']) });
 
       // Poll progress multiple times
       const statuses = [];
@@ -667,6 +696,7 @@ describe('Migration API Integration Tests', () => {
     });
   });
 });
+
 
 
 

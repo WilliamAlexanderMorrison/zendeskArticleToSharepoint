@@ -6,6 +6,8 @@ import { Router, Request, Response, NextFunction } from 'express';
 import { ArticleFetcherService } from '../../services/fetcher/ArticleFetcherService';
 import { AuthenticationManager } from '../../services/auth/AuthenticationManager';
 import { appConfig } from '../../config';
+import * as fs from 'fs/promises';
+import * as path from 'path';
 
 const router = Router();
 
@@ -56,6 +58,30 @@ router.get('/:id', async (req: Request, res: Response, next: NextFunction) => {
     res.json({
       success: true,
       data: article,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+/**
+ * GET /api/articles/debug/dump
+ * Debug endpoint to dump raw Zendesk API responses to files
+ */
+router.get('/debug/dump', async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { knowledgeBase = appConfig.zendesk.knowledgeBaseName } = req.query;
+
+    // Initialize services
+    const authManager = new AuthenticationManager();
+    const articleFetcher = new ArticleFetcherService(authManager);
+
+    // Fetch and dump raw data
+    const dumpResult = await articleFetcher.dumpRawZendeskData(knowledgeBase as string);
+
+    res.json({
+      success: true,
+      data: dumpResult,
     });
   } catch (error) {
     next(error);

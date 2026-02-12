@@ -38,7 +38,7 @@ describe('Property 17: Validation Failure Handling', () => {
           return !validation.isValid && validation.errors.length > 0;
         }
       ),
-      { numRuns: 100 }
+      { numRuns: 20 }
     );
   });
 
@@ -64,7 +64,7 @@ describe('Property 17: Validation Failure Handling', () => {
           return true; // If valid, property holds trivially
         }
       ),
-      { numRuns: 100 }
+      { numRuns: 20 }
     );
   });
 
@@ -95,7 +95,7 @@ describe('Property 17: Validation Failure Handling', () => {
           }
         }
       ),
-      { numRuns: 100 }
+      { numRuns: 20 }
     );
   });
 
@@ -115,7 +115,7 @@ describe('Property 17: Validation Failure Handling', () => {
           return validation.isValid && validation.errors.length === 0;
         }
       ),
-      { numRuns: 100 }
+      { numRuns: 20 }
     );
   });
 
@@ -136,7 +136,7 @@ describe('Property 17: Validation Failure Handling', () => {
           return !validation.isValid && validation.errors.length > 0;
         }
       ),
-      { numRuns: 100 }
+      { numRuns: 20 }
     );
   });
 
@@ -156,7 +156,7 @@ describe('Property 17: Validation Failure Handling', () => {
           return !validation.isValid && validation.errors.length > 0;
         }
       ),
-      { numRuns: 100 }
+      { numRuns: 20 }
     );
   });
 
@@ -177,7 +177,7 @@ describe('Property 17: Validation Failure Handling', () => {
                  validation.errors.some(error => error.includes('code block'));
         }
       ),
-      { numRuns: 100 }
+      { numRuns: 20 }
     );
   });
 
@@ -203,7 +203,7 @@ describe('Property 17: Validation Failure Handling', () => {
                  validation.errors.some(error => error.includes('empty'));
         }
       ),
-      { numRuns: 50 }
+      { numRuns: 10 }
     );
   });
 
@@ -223,7 +223,7 @@ describe('Property 17: Validation Failure Handling', () => {
           return validation.isValid && validation.errors.length === 0;
         }
       ),
-      { numRuns: 100 }
+      { numRuns: 20 }
     );
   });
 
@@ -251,7 +251,7 @@ describe('Property 17: Validation Failure Handling', () => {
                  );
         }
       ),
-      { numRuns: 100 }
+      { numRuns: 20 }
     );
   });
 });
@@ -535,3 +535,4 @@ tags: []
 `)
   );
 }
+

@@ -24,7 +24,7 @@ export function setWebSocketServer(server: any): void {
  * Initiate a new migration
  */
 router.post('/start', validateMigrationStart, asyncHandler(async (req: Request, res: Response) => {
-  const { articleIds, options } = req.body;
+  const { config } = req.body;
 
   // Create migration service
   const migrationService = new MigrationService();
@@ -39,7 +39,7 @@ router.post('/start', validateMigrationStart, asyncHandler(async (req: Request, 
   }
 
   // Start migration (non-blocking)
-  migrationService.startMigration(articleIds, options).catch((error) => {
+  migrationService.startMigration(config).catch((error) => {
     console.error(`Migration ${migrationId} failed:`, error);
   });
 
@@ -48,7 +48,7 @@ router.post('/start', validateMigrationStart, asyncHandler(async (req: Request, 
     data: {
       migrationId,
       status: 'started',
-      totalArticles: articleIds.length,
+      totalArticles: config.selectedArticles.length,
     },
   });
 }));

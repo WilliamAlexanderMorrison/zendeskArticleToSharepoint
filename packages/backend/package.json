@@ -1,6 +1,6 @@
 {
   "name": "backend",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Backend API server for Zendesk to SharePoint migration",
   "main": "dist/index.js",
   "scripts": {
@@ -8,7 +8,7 @@
     "build": "tsc",
     "start": "node --no-deprecation dist/index.js",
     "start:verbose": "node dist/index.js",
-    "test": "jest",
+    "test": "jest --silent --noStackTrace",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
     "lint": "eslint src --ext .ts",
@@ -20,7 +20,6 @@
     "axios": "^1.6.2",
     "cheerio": "^1.0.0-rc.12",
     "cors": "^2.8.5",
-    "crypto": "^1.0.1",
     "dotenv": "^17.2.4",
     "express": "^4.18.2",
     "helmet": "^7.1.0",

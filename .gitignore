@@ -39,6 +39,12 @@ tmp
 .cache
 packages/backend/temp
 
+# Debug output files
+debug
+packages/backend/debug
+packages/frontend/debug
+*.debug.json
+
 # IDE and Editor files
 .vscode/*
 !.vscode/settings.json

@@ -42,6 +42,30 @@ export interface MigrationProgress {
   errors: MigrationErrorInfo[];
   startTime: Date;
   estimatedCompletion?: Date;
+  localExport?: {
+    enabled: boolean;
+    successful: number;
+    failed: number;
+    currentOperation?: string;
+    errors: ExportError[];
+  };
+  sharePointUpload?: {
+    enabled: boolean;
+    successful: number;
+    failed: number;
+    currentOperation?: string;
+    hasAuthError?: boolean;
+  };
+}
+
+export interface ExportError {
+  articleId: string;
+  articleTitle: string;
+  errorCode: string;
+  errorMessage: string;
+  filePath?: string;
+  timestamp: Date;
+  recoverable: boolean;
 }
 
 export interface MigrationErrorInfo {
@@ -256,8 +280,64 @@ export interface AppConfig {
 }
 
 // ============================================================================
+// Export Configuration Types
+// ============================================================================
+
+export interface ExportConfiguration {
+  enabled: boolean;
+  exportPath: string;
+  fileFormat: 'html' | 'markdown';
+  overwriteExisting: boolean;
+  validateAfterWrite: boolean;
+}
+
+export interface ExportResult {
+  success: boolean;
+  filePath?: string;
+  fileSize?: number;
+  error?: {
+    code: string;
+    message: string;
+    details?: any;
+  };
+  timestamp: Date;
+}
+
+export interface FailedExportDetail {
+  articleId: string;
+  errorCode: string;
+  errorMessage: string;
+  timestamp: Date;
+}
+
+export interface ExportSummary {
+  totalProcessed: number;
+  successful: number;
+  failed: number;
+  exportPath: string;
+  failedExports: FailedExportDetail[];
+  timestamp: Date;
+}
+
+// ============================================================================
 // API Request/Response Types
 // ============================================================================
+
+export interface MigrationConfig {
+  selectedArticles: string[];
+  sharePointUpload: {
+    enabled: boolean;
+    siteUrl?: string;
+    libraryName?: string;
+    credentials?: SharePointCredentials;
+  };
+  localExport: ExportConfiguration;
+  options?: {
+    verifyIntegrity?: boolean;
+    maxRetries?: number;
+    batchSize?: number;
+  };
+}
 
 export interface MigrationRequest {
   selectedArticleIds: string[];

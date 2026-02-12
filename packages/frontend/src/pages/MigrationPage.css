@@ -91,6 +91,21 @@
   font-size: 1.25rem;
 }
 
+/* Export Options */
+.export-options {
+  margin: 2rem 0;
+  padding: 1.5rem;
+  background-color: #f0f8ff;
+  border-radius: 6px;
+  border: 1px solid #90caf9;
+}
+
+.export-options h3 {
+  margin: 0 0 1rem 0;
+  color: #333;
+  font-size: 1.25rem;
+}
+
 .options-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));

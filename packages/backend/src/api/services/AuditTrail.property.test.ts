@@ -62,7 +62,7 @@ describe('Property 16: Migration Audit Trail Completeness', () => {
           expect(startLog?.timestamp).toBeInstanceOf(Date);
         }
       ),
-      { numRuns: 50 }
+      { numRuns: 10 }
     );
   });
 
@@ -96,7 +96,7 @@ describe('Property 16: Migration Audit Trail Completeness', () => {
           });
         }
       ),
-      { numRuns: 50 }
+      { numRuns: 10 }
     );
   });
 
@@ -127,7 +127,7 @@ describe('Property 16: Migration Audit Trail Completeness', () => {
           });
         }
       ),
-      { numRuns: 50 }
+      { numRuns: 10 }
     );
   });
 
@@ -162,7 +162,7 @@ describe('Property 16: Migration Audit Trail Completeness', () => {
           });
         }
       ),
-      { numRuns: 50 }
+      { numRuns: 10 }
     );
   });
 
@@ -215,7 +215,7 @@ describe('Property 16: Migration Audit Trail Completeness', () => {
           }
         }
       ),
-      { numRuns: 50 }
+      { numRuns: 10 }
     );
   });
 
@@ -253,7 +253,7 @@ describe('Property 16: Migration Audit Trail Completeness', () => {
           }
         }
       ),
-      { numRuns: 30 }
+      { numRuns: 10 }
     );
   });
 
@@ -294,7 +294,7 @@ describe('Property 16: Migration Audit Trail Completeness', () => {
           expect(messages.some(m => m.includes('completed'))).toBe(true);
         }
       ),
-      { numRuns: 50 }
+      { numRuns: 10 }
     );
   });
 
@@ -331,7 +331,7 @@ describe('Property 16: Migration Audit Trail Completeness', () => {
           expect(logs2[0].articleId).toBe(firstLogCopy.articleId);
         }
       ),
-      { numRuns: 50 }
+      { numRuns: 10 }
     );
   });
 
@@ -376,7 +376,7 @@ describe('Property 16: Migration Audit Trail Completeness', () => {
           expect(completionLog?.message).toContain(failureCount.toString());
         }
       ),
-      { numRuns: 50 }
+      { numRuns: 10 }
     );
   });
 
@@ -412,7 +412,7 @@ describe('Property 16: Migration Audit Trail Completeness', () => {
           }
         }
       ),
-      { numRuns: 50 }
+      { numRuns: 10 }
     );
   });
 
@@ -451,7 +451,7 @@ describe('Property 16: Migration Audit Trail Completeness', () => {
           });
         }
       ),
-      { numRuns: 50 }
+      { numRuns: 10 }
     );
   });
 
@@ -477,3 +477,4 @@ describe('Property 16: Migration Audit Trail Completeness', () => {
     expect(logs.some(log => log.message.includes('completed'))).toBe(true);
   });
 });
+

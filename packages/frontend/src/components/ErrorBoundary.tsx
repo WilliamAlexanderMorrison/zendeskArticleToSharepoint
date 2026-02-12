@@ -31,13 +31,16 @@ export class ErrorBoundary extends Component<Props, State> {
 
   render() {
     if (this.state.hasError) {
+      // Check if in development mode
+      const isDev = typeof window !== 'undefined' && (window as any).__VITE_DEV_MODE__;
+      
       return (
         <div className="error-boundary">
           <div className="error-container">
             <h2>Something went wrong</h2>
             <p>An unexpected error occurred. Please refresh the page and try again.</p>
             
-            {process.env.NODE_ENV === 'development' && this.state.error && (
+            {isDev && this.state.error && (
               <details className="error-details">
                 <summary>Error Details (Development Mode)</summary>
                 <pre>{this.state.error.toString()}</pre>

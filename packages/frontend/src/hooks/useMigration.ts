@@ -28,12 +28,21 @@ export function useMigration(options: UseMigrationOptions = {}) {
    * Start a new migration
    */
   const startMigration = useCallback(async (
-    articleIds: string[],
-    migrationOptions: {
-      verifyIntegrity?: boolean;
-      maxRetries?: number;
-      batchSize?: number;
-    } = {}
+    config: {
+      selectedArticles: string[];
+      sharePointUpload: {
+        enabled: boolean;
+      };
+      localExport: {
+        enabled: boolean;
+        path?: string;
+      };
+      options?: {
+        verifyIntegrity?: boolean;
+        maxRetries?: number;
+        batchSize?: number;
+      };
+    }
   ) => {
     try {
       setError(null);
@@ -41,7 +50,7 @@ export function useMigration(options: UseMigrationOptions = {}) {
       setLogs([]);
 
       // Start migration via API
-      const response = await apiClient.startMigration(articleIds, migrationOptions);
+      const response = await apiClient.startMigration(config);
       setMigrationId(response.migrationId);
 
       // Subscribe to WebSocket updates

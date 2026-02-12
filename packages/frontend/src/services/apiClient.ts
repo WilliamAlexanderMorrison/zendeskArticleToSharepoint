@@ -6,7 +6,16 @@
 import { ArticleHierarchy, MigrationProgress, MigrationError } from '../types';
 
 // Default API base URL - can be overridden in constructor
-const DEFAULT_API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001/api';
+const getDefaultApiBaseUrl = (): string => {
+  // Check if running in Vite environment
+  if (typeof window !== 'undefined' && (window as any).__VITE_API_BASE_URL__) {
+    return (window as any).__VITE_API_BASE_URL__;
+  }
+  // Default fallback
+  return 'http://localhost:3001/api';
+};
+
+const DEFAULT_API_BASE_URL = getDefaultApiBaseUrl();
 
 interface ApiResponse<T> {
   success: boolean;
@@ -71,12 +80,21 @@ export class ApiClient {
    * Start a new migration
    */
   async startMigration(
-    articleIds: string[],
-    options: {
-      verifyIntegrity?: boolean;
-      maxRetries?: number;
-      batchSize?: number;
-    } = {}
+    config: {
+      selectedArticles: string[];
+      sharePointUpload: {
+        enabled: boolean;
+      };
+      localExport: {
+        enabled: boolean;
+        path?: string;
+      };
+      options?: {
+        verifyIntegrity?: boolean;
+        maxRetries?: number;
+        batchSize?: number;
+      };
+    }
   ): Promise<MigrationStartResponse> {
     const response = await fetch(`${this.baseUrl}/migration/start`, {
       method: 'POST',
@@ -84,8 +102,7 @@ export class ApiClient {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        articleIds,
-        options,
+        config,
       }),
     });
 

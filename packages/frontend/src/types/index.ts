@@ -42,16 +42,31 @@ export interface MigrationProgress {
   errors: MigrationError[];
   startTime: Date;
   estimatedCompletion?: Date;
+  localExport?: {
+    enabled: boolean;
+    processed: number;
+    successful: number;
+    failed: number;
+    currentFile?: string;
+  };
+  sharePointUpload?: {
+    enabled: boolean;
+    processed: number;
+    successful: number;
+    failed: number;
+    currentFile?: string;
+  };
 }
 
 export interface MigrationError {
   articleId: string;
   articleTitle: string;
-  errorType: 'fetch' | 'conversion' | 'upload' | 'validation';
+  errorType: 'fetch' | 'conversion' | 'upload' | 'validation' | 'export';
   message: string;
   details?: any;
   timestamp: Date;
   retryable: boolean;
+  operation?: 'local-export' | 'sharepoint-upload';
 }
 
 // ============================================================================

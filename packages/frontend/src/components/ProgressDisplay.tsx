@@ -4,10 +4,11 @@
  * Provides real-time migration progress visualization:
  * - Progress bar with percentage completion
  * - Current operation status display
- * - Success/failure counters
+ * - Success/failure counters for both local export and SharePoint upload
  * - Detailed error reporting with retry functionality
+ * - Visual distinction between local export and SharePoint upload operations
  * 
- * Validates: Requirements 5.1, 5.2, 5.3, 5.4, 5.5
+ * Validates: Requirements 5.1, 5.2, 5.3, 5.4, 5.5, 6.1, 6.2, 6.4, 6.5
  */
 
 import React from 'react';
@@ -36,6 +37,11 @@ export const ProgressDisplay: React.FC<ProgressDisplayProps> = ({
 
   const hasErrors = progress.errors.length > 0;
   const retryableErrors = progress.errors.filter(err => err.retryable);
+
+  // Check if dual operations are enabled
+  const localExportEnabled = progress.localExport?.enabled ?? false;
+  const sharePointUploadEnabled = progress.sharePointUpload?.enabled ?? false;
+  const dualOperationsMode = localExportEnabled && sharePointUploadEnabled;
 
   const handleRetryAll = () => {
     if (onRetry && retryableErrors.length > 0) {
@@ -126,27 +132,159 @@ export const ProgressDisplay: React.FC<ProgressDisplayProps> = ({
         </div>
       )}
 
-      {/* Statistics Section */}
-      <div className="progress-stats">
-        <div className="stat-card">
-          <div className="stat-value">{progress.processedArticles}</div>
-          <div className="stat-label">Processed</div>
-        </div>
-        <div className="stat-card stat-success">
-          <div className="stat-value">{progress.successfulUploads}</div>
-          <div className="stat-label">Successful</div>
-        </div>
-        <div className="stat-card stat-error">
-          <div className="stat-value">{progress.failedUploads}</div>
-          <div className="stat-label">Failed</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-value">
-            {progress.totalArticles - progress.processedArticles}
+      {/* Dual Operations Progress Section */}
+      {dualOperationsMode && (
+        <div className="dual-operations-section">
+          <h4 className="operations-title">Operation Progress</h4>
+          <div className="operations-grid">
+            {/* Local Export Progress */}
+            {localExportEnabled && (
+              <div className="operation-card local-export-card">
+                <div className="operation-header">
+                  <span className="operation-icon">💾</span>
+                  <h5 className="operation-name">Local Export</h5>
+                </div>
+                <div className="operation-stats">
+                  <div className="operation-stat">
+                    <span className="stat-label">Processed:</span>
+                    <span className="stat-value">{progress.localExport?.processed ?? 0}</span>
+                  </div>
+                  <div className="operation-stat stat-success">
+                    <span className="stat-label">Successful:</span>
+                    <span className="stat-value">{progress.localExport?.successful ?? 0}</span>
+                  </div>
+                  <div className="operation-stat stat-error">
+                    <span className="stat-label">Failed:</span>
+                    <span className="stat-value">{progress.localExport?.failed ?? 0}</span>
+                  </div>
+                </div>
+                {!isComplete && progress.localExport?.currentFile && (
+                  <div className="operation-current">
+                    <span className="current-label">Current:</span>
+                    <span className="current-file">{progress.localExport.currentFile}</span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* SharePoint Upload Progress */}
+            {sharePointUploadEnabled && (
+              <div className="operation-card sharepoint-upload-card">
+                <div className="operation-header">
+                  <span className="operation-icon">☁️</span>
+                  <h5 className="operation-name">SharePoint Upload</h5>
+                </div>
+                <div className="operation-stats">
+                  <div className="operation-stat">
+                    <span className="stat-label">Processed:</span>
+                    <span className="stat-value">{progress.sharePointUpload?.processed ?? 0}</span>
+                  </div>
+                  <div className="operation-stat stat-success">
+                    <span className="stat-label">Successful:</span>
+                    <span className="stat-value">{progress.sharePointUpload?.successful ?? 0}</span>
+                  </div>
+                  <div className="operation-stat stat-error">
+                    <span className="stat-label">Failed:</span>
+                    <span className="stat-value">{progress.sharePointUpload?.failed ?? 0}</span>
+                  </div>
+                </div>
+                {!isComplete && progress.sharePointUpload?.currentFile && (
+                  <div className="operation-current">
+                    <span className="current-label">Current:</span>
+                    <span className="current-file">{progress.sharePointUpload.currentFile}</span>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
-          <div className="stat-label">Remaining</div>
         </div>
-      </div>
+      )}
+
+      {/* Statistics Section (Legacy/Single Operation Mode) */}
+      {!dualOperationsMode && (
+        <div className="progress-stats">
+          <div className="stat-card">
+            <div className="stat-value">{progress.processedArticles}</div>
+            <div className="stat-label">Processed</div>
+          </div>
+          <div className="stat-card stat-success">
+            <div className="stat-value">{progress.successfulUploads}</div>
+            <div className="stat-label">Successful</div>
+          </div>
+          <div className="stat-card stat-error">
+            <div className="stat-value">{progress.failedUploads}</div>
+            <div className="stat-label">Failed</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-value">
+              {progress.totalArticles - progress.processedArticles}
+            </div>
+            <div className="stat-label">Remaining</div>
+          </div>
+        </div>
+      )}
+
+      {/* Single Operation Progress Section */}
+      {!dualOperationsMode && (localExportEnabled || sharePointUploadEnabled) && (
+        <div className="single-operation-section">
+          {localExportEnabled && (
+            <div className="operation-card local-export-card">
+              <div className="operation-header">
+                <span className="operation-icon">💾</span>
+                <h5 className="operation-name">Local Export</h5>
+              </div>
+              <div className="operation-stats">
+                <div className="operation-stat">
+                  <span className="stat-label">Processed:</span>
+                  <span className="stat-value">{progress.localExport?.processed ?? 0}</span>
+                </div>
+                <div className="operation-stat stat-success">
+                  <span className="stat-label">Successful:</span>
+                  <span className="stat-value">{progress.localExport?.successful ?? 0}</span>
+                </div>
+                <div className="operation-stat stat-error">
+                  <span className="stat-label">Failed:</span>
+                  <span className="stat-value">{progress.localExport?.failed ?? 0}</span>
+                </div>
+              </div>
+              {!isComplete && progress.localExport?.currentFile && (
+                <div className="operation-current">
+                  <span className="current-label">Current:</span>
+                  <span className="current-file">{progress.localExport.currentFile}</span>
+                </div>
+              )}
+            </div>
+          )}
+          {sharePointUploadEnabled && (
+            <div className="operation-card sharepoint-upload-card">
+              <div className="operation-header">
+                <span className="operation-icon">☁️</span>
+                <h5 className="operation-name">SharePoint Upload</h5>
+              </div>
+              <div className="operation-stats">
+                <div className="operation-stat">
+                  <span className="stat-label">Processed:</span>
+                  <span className="stat-value">{progress.sharePointUpload?.processed ?? 0}</span>
+                </div>
+                <div className="operation-stat stat-success">
+                  <span className="stat-label">Successful:</span>
+                  <span className="stat-value">{progress.sharePointUpload?.successful ?? 0}</span>
+                </div>
+                <div className="operation-stat stat-error">
+                  <span className="stat-label">Failed:</span>
+                  <span className="stat-value">{progress.sharePointUpload?.failed ?? 0}</span>
+                </div>
+              </div>
+              {!isComplete && progress.sharePointUpload?.currentFile && (
+                <div className="operation-current">
+                  <span className="current-label">Current:</span>
+                  <span className="current-file">{progress.sharePointUpload.currentFile}</span>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Duration Display */}
       <div className="progress-duration">

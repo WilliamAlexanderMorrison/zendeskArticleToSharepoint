@@ -217,44 +217,50 @@ describe('Property 13: Authentication Method Selection', () => {
         zendeskCredentialsArbitrary,
         sharepointCredentialsArbitrary,
         async (zendeskCreds: ZendeskCredentials, sharepointCreds: SharePointCredentials) => {
-          // Mock responses
-          mockAxios.get.mockResolvedValue({
-            status: 200,
-            data: { user: { id: 123 } }
-          });
-          mockAxios.post.mockResolvedValue({
-            status: 200,
-            data: {
-              access_token: 'mock_token',
-              token_type: 'Bearer',
-              expires_in: 3600
-            }
-          });
+          // Create a fresh mock and auth manager for this iteration
+          const freshMockAxios = {
+            get: jest.fn().mockResolvedValue({
+              status: 200,
+              data: { user: { id: 123 } }
+            }),
+            post: jest.fn().mockResolvedValue({
+              status: 200,
+              data: {
+                access_token: 'mock_token',
+                token_type: 'Bearer',
+                expires_in: 3600
+              }
+            }),
+            create: jest.fn().mockReturnThis(),
+            isAxiosError: jest.fn().mockReturnValue(true)
+          } as any;
+          
+          const freshAuthManager = new AuthenticationManager(freshMockAxios);
 
           // Authenticate with both services
-          await authManager.authenticateZendesk(zendeskCreds);
-          await authManager.authenticateSharePoint(sharepointCreds);
+          await freshAuthManager.authenticateZendesk(zendeskCreds);
+          await freshAuthManager.authenticateSharePoint(sharepointCreds);
 
           // Verify Zendesk used GET (for API token validation) not POST (OAuth)
-          const zendeskCalls = mockAxios.get.mock.calls.filter(call => 
+          const zendeskCalls = freshMockAxios.get.mock.calls.filter((call: any) => 
             call[0].includes('zendesk.com')
           );
           expect(zendeskCalls.length).toBeGreaterThan(0);
 
           // Verify SharePoint used POST (for OAuth token) not just GET
-          const oauthCalls = mockAxios.post.mock.calls.filter(call =>
+          const oauthCalls = freshMockAxios.post.mock.calls.filter((call: any) =>
             call[0].includes('login.microsoftonline.com')
           );
           expect(oauthCalls.length).toBeGreaterThan(0);
 
           // Verify no OAuth calls were made to Zendesk
-          const zendeskOAuthCalls = mockAxios.post.mock.calls.filter(call =>
+          const zendeskOAuthCalls = freshMockAxios.post.mock.calls.filter((call: any) =>
             call[0].includes('zendesk.com') && call[0].includes('oauth')
           );
           expect(zendeskOAuthCalls.length).toBe(0);
 
           // Verify no Basic Auth calls were made to Microsoft endpoints
-          const msBasicAuthCalls = mockAxios.get.mock.calls.filter(call => {
+          const msBasicAuthCalls = freshMockAxios.get.mock.calls.filter((call: any) => {
             const url = call[0];
             const config = call[1];
             return url.includes('microsoft') && 

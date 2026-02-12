@@ -27,6 +27,18 @@ describe('ProgressDisplay', () => {
       },
     ],
     startTime: new Date(Date.now() - 60000), // 1 minute ago
+    localExport: {
+      enabled: false,
+      processed: 0,
+      successful: 0,
+      failed: 0,
+    },
+    sharePointUpload: {
+      enabled: true,
+      processed: 50,
+      successful: 45,
+      failed: 5,
+    },
   };
 
   it('renders progress information correctly', () => {
@@ -36,8 +48,12 @@ describe('ProgressDisplay', () => {
     expect(screen.getByText('Processed')).toBeInTheDocument();
     expect(screen.getByText('Successful')).toBeInTheDocument();
     expect(screen.getByText('Failed')).toBeInTheDocument();
-    expect(screen.getByText('45')).toBeInTheDocument(); // Successful count
-    expect(screen.getByText('5')).toBeInTheDocument(); // Failed count
+    
+    // Check for values in the legacy stats section
+    const statCards = screen.getAllByText('45');
+    expect(statCards.length).toBeGreaterThan(0);
+    const failedCards = screen.getAllByText('5');
+    expect(failedCards.length).toBeGreaterThan(0);
   });
 
   it('displays current operation status', () => {
@@ -119,18 +135,27 @@ describe('ProgressDisplay', () => {
     it('updates progress display when progress prop changes', () => {
       const { rerender } = render(<ProgressDisplay progress={mockProgress} />);
 
-      expect(screen.getByText('45')).toBeInTheDocument(); // Initial successful count
+      // Initial successful count appears in both legacy stats and operation card
+      let successfulCounts = screen.getAllByText('45');
+      expect(successfulCounts.length).toBeGreaterThan(0);
 
       const updatedProgress: MigrationProgress = {
         ...mockProgress,
         processedArticles: 75,
         successfulUploads: 70,
         failedUploads: 5,
+        sharePointUpload: {
+          ...mockProgress.sharePointUpload!,
+          processed: 75,
+          successful: 70,
+        },
       };
 
       rerender(<ProgressDisplay progress={updatedProgress} />);
 
-      expect(screen.getByText('70')).toBeInTheDocument(); // Updated successful count
+      // Updated successful count
+      successfulCounts = screen.getAllByText('70');
+      expect(successfulCounts.length).toBeGreaterThan(0);
     });
 
     it('updates current operation text dynamically', () => {
@@ -420,6 +445,279 @@ describe('ProgressDisplay', () => {
       render(<ProgressDisplay progress={mockProgress} isComplete={false} />);
 
       expect(screen.queryByText('Cancel Migration')).not.toBeInTheDocument();
+    });
+  });
+
+  // Tests for dual operations mode (Requirements 6.1, 6.2, 6.4, 6.5)
+  describe('Dual Operations Mode', () => {
+    const dualOperationsProgress: MigrationProgress = {
+      totalArticles: 100,
+      processedArticles: 50,
+      successfulUploads: 45,
+      failedUploads: 5,
+      currentOperation: 'Processing articles',
+      errors: [],
+      startTime: new Date(Date.now() - 60000),
+      localExport: {
+        enabled: true,
+        processed: 50,
+        successful: 48,
+        failed: 2,
+        currentFile: 'test-article.html',
+      },
+      sharePointUpload: {
+        enabled: true,
+        processed: 50,
+        successful: 45,
+        failed: 5,
+        currentFile: 'another-article.html',
+      },
+    };
+
+    it('displays separate progress indicators for local export and SharePoint upload', () => {
+      render(<ProgressDisplay progress={dualOperationsProgress} />);
+
+      expect(screen.getByText('Local Export')).toBeInTheDocument();
+      expect(screen.getByText('SharePoint Upload')).toBeInTheDocument();
+    });
+
+    it('shows correct success/failure counts for local export', () => {
+      render(<ProgressDisplay progress={dualOperationsProgress} />);
+
+      const localExportCard = screen.getByText('Local Export').closest('.operation-card');
+      expect(localExportCard).toBeInTheDocument();
+      
+      // Check for the values in the local export card
+      expect(screen.getByText('48')).toBeInTheDocument(); // Successful
+      expect(screen.getByText('2')).toBeInTheDocument(); // Failed
+    });
+
+    it('shows correct success/failure counts for SharePoint upload', () => {
+      render(<ProgressDisplay progress={dualOperationsProgress} />);
+
+      const sharePointCard = screen.getByText('SharePoint Upload').closest('.operation-card');
+      expect(sharePointCard).toBeInTheDocument();
+      
+      // Check for the values in the SharePoint upload card
+      expect(screen.getByText('45')).toBeInTheDocument(); // Successful
+      expect(screen.getByText('5')).toBeInTheDocument(); // Failed
+    });
+
+    it('displays current file for local export operation', () => {
+      render(<ProgressDisplay progress={dualOperationsProgress} />);
+
+      expect(screen.getByText('test-article.html')).toBeInTheDocument();
+    });
+
+    it('displays current file for SharePoint upload operation', () => {
+      render(<ProgressDisplay progress={dualOperationsProgress} />);
+
+      expect(screen.getByText('another-article.html')).toBeInTheDocument();
+    });
+
+    it('hides current file when migration is complete', () => {
+      render(<ProgressDisplay progress={dualOperationsProgress} isComplete={true} />);
+
+      expect(screen.queryByText('test-article.html')).not.toBeInTheDocument();
+      expect(screen.queryByText('another-article.html')).not.toBeInTheDocument();
+    });
+
+    it('updates local export progress in real-time', () => {
+      const { rerender } = render(<ProgressDisplay progress={dualOperationsProgress} />);
+
+      expect(screen.getByText('48')).toBeInTheDocument(); // Initial successful count
+
+      const updatedProgress: MigrationProgress = {
+        ...dualOperationsProgress,
+        localExport: {
+          ...dualOperationsProgress.localExport!,
+          processed: 75,
+          successful: 73,
+          failed: 2,
+        },
+      };
+
+      rerender(<ProgressDisplay progress={updatedProgress} />);
+
+      expect(screen.getByText('73')).toBeInTheDocument(); // Updated successful count
+    });
+
+    it('updates SharePoint upload progress in real-time', () => {
+      const { rerender } = render(<ProgressDisplay progress={dualOperationsProgress} />);
+
+      expect(screen.getByText('45')).toBeInTheDocument(); // Initial successful count
+
+      const updatedProgress: MigrationProgress = {
+        ...dualOperationsProgress,
+        sharePointUpload: {
+          ...dualOperationsProgress.sharePointUpload!,
+          processed: 75,
+          successful: 70,
+          failed: 5,
+        },
+      };
+
+      rerender(<ProgressDisplay progress={updatedProgress} />);
+
+      expect(screen.getByText('70')).toBeInTheDocument(); // Updated successful count
+    });
+
+    it('visually distinguishes between local export and SharePoint upload', () => {
+      const { container } = render(<ProgressDisplay progress={dualOperationsProgress} />);
+
+      const localExportCard = container.querySelector('.local-export-card');
+      const sharePointCard = container.querySelector('.sharepoint-upload-card');
+
+      expect(localExportCard).toBeInTheDocument();
+      expect(sharePointCard).toBeInTheDocument();
+      expect(localExportCard).toHaveClass('operation-card');
+      expect(sharePointCard).toHaveClass('operation-card');
+    });
+
+    it('displays operation icons for visual distinction', () => {
+      render(<ProgressDisplay progress={dualOperationsProgress} />);
+
+      const icons = screen.getAllByText(/💾|☁️/);
+      expect(icons.length).toBeGreaterThanOrEqual(2);
+    });
+  });
+
+  // Tests for single operation mode
+  describe('Single Operation Mode', () => {
+    it('displays only local export when SharePoint upload is disabled', () => {
+      const localOnlyProgress: MigrationProgress = {
+        ...mockProgress,
+        localExport: {
+          enabled: true,
+          processed: 50,
+          successful: 48,
+          failed: 2,
+        },
+        sharePointUpload: {
+          enabled: false,
+          processed: 0,
+          successful: 0,
+          failed: 0,
+        },
+      };
+
+      render(<ProgressDisplay progress={localOnlyProgress} />);
+
+      expect(screen.getByText('Local Export')).toBeInTheDocument();
+      expect(screen.queryByText('SharePoint Upload')).not.toBeInTheDocument();
+    });
+
+    it('displays only SharePoint upload when local export is disabled', () => {
+      render(<ProgressDisplay progress={mockProgress} />);
+
+      expect(screen.getByText('SharePoint Upload')).toBeInTheDocument();
+      expect(screen.queryByText('Local Export')).not.toBeInTheDocument();
+    });
+
+    it('displays legacy stats when neither operation is explicitly enabled', () => {
+      const legacyProgress: MigrationProgress = {
+        ...mockProgress,
+        localExport: undefined,
+        sharePointUpload: undefined,
+      };
+
+      render(<ProgressDisplay progress={legacyProgress} />);
+
+      expect(screen.getByText('Processed')).toBeInTheDocument();
+      expect(screen.getByText('Successful')).toBeInTheDocument();
+      expect(screen.getByText('Failed')).toBeInTheDocument();
+      expect(screen.getByText('Remaining')).toBeInTheDocument();
+    });
+  });
+
+  // Tests for error reporting with operations (Requirement 6.5)
+  describe('Error Reporting with Operations', () => {
+    it('displays errors with operation context', () => {
+      const progressWithOperationErrors: MigrationProgress = {
+        ...mockProgress,
+        errors: [
+          {
+            articleId: '1',
+            articleTitle: 'Failed Article',
+            errorType: 'export',
+            message: 'Export failed',
+            timestamp: new Date(),
+            retryable: true,
+            operation: 'local-export',
+          },
+          {
+            articleId: '2',
+            articleTitle: 'Another Failed Article',
+            errorType: 'upload',
+            message: 'Upload failed',
+            timestamp: new Date(),
+            retryable: true,
+            operation: 'sharepoint-upload',
+          },
+        ],
+        failedUploads: 2,
+      };
+
+      render(<ProgressDisplay progress={progressWithOperationErrors} onRetry={jest.fn()} />);
+
+      expect(screen.getByText(/2 Errors Occurred/)).toBeInTheDocument();
+    });
+
+    it('updates error counts in real-time for each operation', () => {
+      const progressWithErrors: MigrationProgress = {
+        ...mockProgress,
+        localExport: {
+          enabled: true,
+          processed: 50,
+          successful: 48,
+          failed: 2,
+        },
+        sharePointUpload: {
+          enabled: true,
+          processed: 50,
+          successful: 45,
+          failed: 5,
+        },
+        errors: [
+          {
+            articleId: '1',
+            articleTitle: 'Failed Article',
+            errorType: 'export',
+            message: 'Export failed',
+            timestamp: new Date(),
+            retryable: true,
+            operation: 'local-export',
+          },
+        ],
+      };
+
+      const { rerender } = render(<ProgressDisplay progress={progressWithErrors} />);
+
+      expect(screen.getByText('2')).toBeInTheDocument(); // Local export failed count
+
+      const updatedProgress: MigrationProgress = {
+        ...progressWithErrors,
+        localExport: {
+          ...progressWithErrors.localExport!,
+          failed: 3,
+        },
+        errors: [
+          ...progressWithErrors.errors,
+          {
+            articleId: '2',
+            articleTitle: 'Another Failed Article',
+            errorType: 'export',
+            message: 'Export failed',
+            timestamp: new Date(),
+            retryable: true,
+            operation: 'local-export',
+          },
+        ],
+      };
+
+      rerender(<ProgressDisplay progress={updatedProgress} />);
+
+      expect(screen.getByText('3')).toBeInTheDocument(); // Updated failed count
     });
   });
 });

@@ -92,7 +92,17 @@ describe('ApiClient', () => {
         json: async () => mockResponse,
       });
 
-      const result = await apiClient.startMigration(['article-1', 'article-2']);
+      const config = {
+        selectedArticles: ['article-1', 'article-2'],
+        sharePointUpload: { enabled: true },
+        localExport: { enabled: true, path: '/export/path' },
+        options: {
+          verifyIntegrity: true,
+          maxRetries: 3,
+        },
+      };
+
+      const result = await apiClient.startMigration(config);
 
       expect(fetchMock).toHaveBeenCalledWith(
         'http://localhost:3000/api/migration/start',

@@ -18,6 +18,8 @@ import { SelectionManager } from '../components/SelectionManager';
 import { ProgressDisplay } from '../components/ProgressDisplay';
 import { ErrorList } from '../components/ErrorList';
 import { MigrationSummary } from '../components/MigrationSummary';
+import { ExportToggle } from '../components/ExportToggle';
+import { DirectorySelector } from '../components/DirectorySelector';
 import { useArticles } from '../hooks/useArticles';
 import { useMigration } from '../hooks/useMigration';
 import { MigrationProgress } from '../types';
@@ -35,6 +37,11 @@ export function MigrationPage() {
   });
   const [showConfirmCancel, setShowConfirmCancel] = useState(false);
   const [showConfirmReset, setShowConfirmReset] = useState(false);
+
+  // Export configuration state
+  const [exportEnabled, setExportEnabled] = useState(false);
+  const [exportPath, setExportPath] = useState<string | null>(null);
+  const [exportValidationError, setExportValidationError] = useState<string | null>(null);
 
   // Fetch articles
   const { articles, loading: articlesLoading, error: articlesError, refresh: refreshArticles } = useArticles();
@@ -75,6 +82,52 @@ export function MigrationPage() {
   }, []);
 
   /**
+   * Handle export toggle change
+   */
+  const handleExportToggleChange = useCallback((enabled: boolean) => {
+    setExportEnabled(enabled);
+    
+    // Persist export toggle state in session storage
+    if (typeof window !== 'undefined') {
+      try {
+        sessionStorage.setItem('zendesk-migration-export-enabled', JSON.stringify(enabled));
+      } catch (error) {
+        console.error('Failed to persist export toggle state:', error);
+      }
+    }
+
+    // Clear export path and validation error when disabling
+    if (!enabled) {
+      setExportPath(null);
+      setExportValidationError(null);
+    }
+  }, []);
+
+  /**
+   * Handle export path selection
+   */
+  const handleExportPathSelected = useCallback((path: string) => {
+    setExportPath(path);
+    setExportValidationError(null);
+    
+    // Persist export path in session storage
+    if (typeof window !== 'undefined') {
+      try {
+        sessionStorage.setItem('zendesk-migration-export-path', path);
+      } catch (error) {
+        console.error('Failed to persist export path:', error);
+      }
+    }
+  }, []);
+
+  /**
+   * Handle export validation error
+   */
+  const handleExportValidationError = useCallback((error: string) => {
+    setExportValidationError(error);
+  }, []);
+
+  /**
    * Start migration with selected articles
    */
   const handleStartMigration = useCallback(async () => {
@@ -83,14 +136,69 @@ export function MigrationPage() {
       return;
     }
 
+    // Validate export configuration if export is enabled
+    if (exportEnabled && !exportPath) {
+      alert('Please select and validate an export directory before starting migration');
+      return;
+    }
+
+    if (exportEnabled && exportValidationError) {
+      alert('Please fix the export directory validation error before starting migration');
+      return;
+    }
+
     try {
       setViewMode('migration');
-      await startMigration(Array.from(selectedArticleIds), migrationOptions);
+      
+      // Filter selectedArticleIds to only include actual articles (not categories or sections)
+      // and extract the numeric ID from the "article-123" format
+      const articleOnlyIds: string[] = [];
+      
+      if (articles) {
+        const traverse = (node: any) => {
+          if (node.type === 'article' && selectedArticleIds.has(node.id)) {
+            // Extract numeric ID from "article-123" format
+            const numericId = node.id.replace(/^article-/, '');
+            articleOnlyIds.push(numericId);
+          }
+          if (node.children) {
+            node.children.forEach(traverse);
+          }
+        };
+        
+        articles.categories.forEach(traverse);
+      }
+      
+      if (articleOnlyIds.length === 0) {
+        alert('Please select at least one article (not just categories or sections)');
+        setViewMode('selection');
+        return;
+      }
+      
+      // Build config object matching backend expectations
+      const config = {
+        selectedArticles: articleOnlyIds,
+        sharePointUpload: {
+          enabled: true, // SharePoint upload is always enabled in this app
+        },
+        localExport: {
+          enabled: exportEnabled,
+          ...(exportEnabled && exportPath && {
+            exportPath: exportPath,
+            fileFormat: 'markdown' as const,
+            overwriteExisting: true,
+            validateAfterWrite: true,
+          }),
+        },
+        options: migrationOptions,
+      };
+      
+      await startMigration(config);
     } catch (error) {
       console.error('Failed to start migration:', error);
       setViewMode('selection');
     }
-  }, [selectedArticleIds, migrationOptions, startMigration]);
+  }, [selectedArticleIds, migrationOptions, exportEnabled, exportPath, exportValidationError, startMigration, articles]);
 
   /**
    * Handle cancel migration with confirmation
@@ -142,14 +250,21 @@ export function MigrationPage() {
     // Reset migration state
     resetMigration();
     
-    // Clear session storage for selection
+    // Clear session storage for selection and export settings
     if (typeof window !== 'undefined') {
       try {
         sessionStorage.removeItem('zendesk-migration-selection');
+        sessionStorage.removeItem('zendesk-migration-export-enabled');
+        sessionStorage.removeItem('zendesk-migration-export-path');
       } catch (error) {
         console.error('Failed to clear selection from storage:', error);
       }
     }
+
+    // Reset export state
+    setExportEnabled(false);
+    setExportPath(null);
+    setExportValidationError(null);
   }, [resetMigration]);
 
   /**
@@ -179,6 +294,29 @@ export function MigrationPage() {
       }
     };
   }, [isActive, migrationId, cancelMigration]);
+
+  /**
+   * Restore export settings from session storage on mount
+   */
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const savedExportEnabled = sessionStorage.getItem('zendesk-migration-export-enabled');
+        const savedExportPath = sessionStorage.getItem('zendesk-migration-export-path');
+
+        if (savedExportEnabled) {
+          const enabled = JSON.parse(savedExportEnabled);
+          setExportEnabled(enabled);
+        }
+
+        if (savedExportPath) {
+          setExportPath(savedExportPath);
+        }
+      } catch (error) {
+        console.error('Failed to restore export settings from storage:', error);
+      }
+    }
+  }, []);
 
   /**
    * Render loading state
@@ -292,6 +430,23 @@ export function MigrationPage() {
                   />
                 </label>
               </div>
+            </div>
+
+            <div className="export-options">
+              <h3>Export Options</h3>
+              <ExportToggle
+                enabled={exportEnabled}
+                onChange={handleExportToggleChange}
+                disabled={false}
+              />
+              
+              {exportEnabled && (
+                <DirectorySelector
+                  selectedPath={exportPath}
+                  onPathSelected={handleExportPathSelected}
+                  onValidationError={handleExportValidationError}
+                />
+              )}
             </div>
 
             <div className="migration-actions">

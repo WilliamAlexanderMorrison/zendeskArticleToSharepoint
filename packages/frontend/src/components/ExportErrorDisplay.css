@@ -1,0 +1,224 @@
+.export-error-display {
+  background-color: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin: 1rem 0;
+}
+
+.export-error-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.export-error-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.export-error-title .error-icon {
+  font-size: 1.5rem;
+}
+
+.export-error-title h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: #d32f2f;
+}
+
+.export-error-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.export-error-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.export-error-group {
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  padding: 1rem;
+  background-color: #fafafa;
+}
+
+.export-error-group.severity-critical {
+  border-left: 4px solid #d32f2f;
+  background-color: #ffebee;
+}
+
+.export-error-group.severity-warning {
+  border-left: 4px solid #f57c00;
+  background-color: #fff3e0;
+}
+
+.export-error-group.severity-info {
+  border-left: 4px solid #1976d2;
+  background-color: #e3f2fd;
+}
+
+.export-error-group-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.export-error-code {
+  margin: 0;
+  font-size: 1rem;
+  font-family: 'Courier New', monospace;
+  color: #424242;
+}
+
+.export-error-count {
+  font-size: 0.875rem;
+  color: #757575;
+  background-color: #fff;
+  padding: 0.25rem 0.5rem;
+  border-radius: 12px;
+  border: 1px solid #e0e0e0;
+}
+
+.export-error-guidance {
+  background-color: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  padding: 0.75rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.export-error-guidance strong {
+  color: #1976d2;
+}
+
+.export-error-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.export-error-item {
+  background-color: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  padding: 0.75rem;
+}
+
+.export-error-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.export-error-article-title {
+  font-weight: 600;
+  color: #424242;
+}
+
+.export-error-timestamp {
+  font-size: 0.75rem;
+  color: #9e9e9e;
+  font-family: 'Courier New', monospace;
+}
+
+.export-error-message {
+  color: #616161;
+  font-size: 0.875rem;
+  margin-bottom: 0.5rem;
+  line-height: 1.4;
+}
+
+.export-error-path {
+  font-size: 0.8rem;
+  color: #757575;
+  margin-top: 0.5rem;
+  padding: 0.5rem;
+  background-color: #f5f5f5;
+  border-radius: 4px;
+  word-break: break-all;
+}
+
+.export-error-path code {
+  font-family: 'Courier New', monospace;
+  color: #424242;
+}
+
+.export-error-summary {
+  display: flex;
+  gap: 2rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e0e0e0;
+  font-size: 0.9rem;
+}
+
+.export-error-summary-item {
+  color: #616161;
+}
+
+.export-error-summary-item strong {
+  color: #424242;
+  margin-right: 0.5rem;
+}
+
+/* Button styles */
+.btn {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-primary {
+  background-color: #1976d2;
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background-color: #1565c0;
+}
+
+.btn-secondary {
+  background-color: #757575;
+  color: #fff;
+}
+
+.btn-secondary:hover {
+  background-color: #616161;
+}
+
+.btn-link {
+  background-color: transparent;
+  color: #1976d2;
+  text-decoration: underline;
+  padding: 0.25rem 0.5rem;
+}
+
+.btn-link:hover {
+  color: #1565c0;
+  background-color: #e3f2fd;
+}
+
+.btn-small {
+  padding: 0.375rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

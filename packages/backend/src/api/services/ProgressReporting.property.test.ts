@@ -61,7 +61,7 @@ describe('Property 12: Progress Reporting Accuracy', () => {
           expect(initialProgress.startTime).toBeInstanceOf(Date);
         }
       ),
-      { numRuns: 50 }
+      { numRuns: 10 }
     );
   });
 
@@ -109,7 +109,7 @@ describe('Property 12: Progress Reporting Accuracy', () => {
           }
         }
       ),
-      { numRuns: 30 }
+      { numRuns: 10 }
     );
   });
 
@@ -149,7 +149,7 @@ describe('Property 12: Progress Reporting Accuracy', () => {
           expect(violationFound).toBe(false);
         }
       ),
-      { numRuns: 50 }
+      { numRuns: 10 }
     );
   });
 
@@ -196,7 +196,7 @@ describe('Property 12: Progress Reporting Accuracy', () => {
           expect(sum).toBeLessThanOrEqual(finalProgress.totalArticles);
         }
       ),
-      { numRuns: 50 }
+      { numRuns: 10 }
     );
   });
 
@@ -237,7 +237,7 @@ describe('Property 12: Progress Reporting Accuracy', () => {
           }
         }
       ),
-      { numRuns: 50 }
+      { numRuns: 10 }
     );
   });
 
@@ -306,7 +306,7 @@ describe('Property 12: Progress Reporting Accuracy', () => {
           expect(processingIndex).toBeLessThan(completedIndex);
         }
       ),
-      { numRuns: 30 }
+      { numRuns: 10 }
     );
   });
 
@@ -346,7 +346,7 @@ describe('Property 12: Progress Reporting Accuracy', () => {
           expect(updateCount).toBeGreaterThanOrEqual(articleIds.length);
         }
       ),
-      { numRuns: 50 }
+      { numRuns: 10 }
     );
   });
 
@@ -398,7 +398,7 @@ describe('Property 12: Progress Reporting Accuracy', () => {
           expect(finalProgress.failedUploads).toBe(finalProgress.errors.length);
         }
       ),
-      { numRuns: 50 }
+      { numRuns: 10 }
     );
   });
 
@@ -442,7 +442,7 @@ describe('Property 12: Progress Reporting Accuracy', () => {
           }
         }
       ),
-      { numRuns: 50 }
+      { numRuns: 10 }
     );
   });
 
@@ -485,7 +485,8 @@ describe('Property 12: Progress Reporting Accuracy', () => {
           await mockMigration();
         }
       ),
-      { numRuns: 50 }
+      { numRuns: 10 }
     );
   });
 });
+

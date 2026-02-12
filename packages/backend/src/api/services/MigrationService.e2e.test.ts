@@ -14,7 +14,25 @@ jest.mock('uuid', () => ({
 }));
 
 import { MigrationService } from './MigrationService';
-import { MigrationProgress } from '../../types';
+import { MigrationProgress, MigrationConfig } from '../../types';
+
+// Helper function to create a minimal MigrationConfig for testing
+function createTestConfig(articleIds: string[], options: any = {}): MigrationConfig {
+  return {
+    selectedArticles: articleIds,
+    sharePointUpload: {
+      enabled: true,
+    },
+    localExport: {
+      enabled: false,
+      exportPath: '',
+      fileFormat: 'html',
+      overwriteExisting: false,
+      validateAfterWrite: false,
+    },
+    options,
+  };
+}
 
 describe('MigrationService End-to-End Integration Tests', () => {
   let migrationService: MigrationService;
@@ -62,9 +80,10 @@ describe('MigrationService End-to-End Integration Tests', () => {
 
     it('should handle service initialization failure gracefully', async () => {
       const articleIds = ['article-1'];
+      const config = createTestConfig(articleIds);
       
       // Without proper initialization, this should fail
-      await expect(migrationService.startMigration(articleIds)).rejects.toThrow();
+      await expect(migrationService.startMigration(config)).rejects.toThrow();
       
       const progress = migrationService.getProgress();
       expect(progress.currentOperation).toBe('failed');
@@ -91,10 +110,11 @@ describe('MigrationService End-to-End Integration Tests', () => {
 
     it('should track failed article IDs for retry', async () => {
       const articleIds = ['article-1', 'article-2'];
+      const config = createTestConfig(articleIds);
       
       // This will fail due to no initialization, but should track the attempt
       try {
-        await migrationService.startMigration(articleIds);
+        await migrationService.startMigration(config);
       } catch (error) {
         // Expected to fail
       }
@@ -162,10 +182,11 @@ describe('MigrationService End-to-End Integration Tests', () => {
   describe('Large Knowledge Base Handling', () => {
     it('should handle large article ID arrays', async () => {
       const largeArticleList = Array.from({ length: 1000 }, (_, i) => `article-${i + 1}`);
+      const config = createTestConfig(largeArticleList);
       
       // This will fail due to no initialization, but should handle the large array
       try {
-        await migrationService.startMigration(largeArticleList);
+        await migrationService.startMigration(config);
       } catch (error) {
         // Expected to fail
       }
@@ -176,13 +197,14 @@ describe('MigrationService End-to-End Integration Tests', () => {
 
     it('should accept batch size options', async () => {
       const articleIds = ['article-1', 'article-2', 'article-3'];
+      const config = createTestConfig(articleIds, {
+        batchSize: 10,
+        maxRetries: 3,
+        verifyIntegrity: true,
+      });
       
       try {
-        await migrationService.startMigration(articleIds, {
-          batchSize: 10,
-          maxRetries: 3,
-          verifyIntegrity: true,
-        });
+        await migrationService.startMigration(config);
       } catch (error) {
         // Expected to fail without proper setup
       }
@@ -194,9 +216,10 @@ describe('MigrationService End-to-End Integration Tests', () => {
 
     it('should handle empty article list', async () => {
       const articleIds: string[] = [];
+      const config = createTestConfig(articleIds);
       
       try {
-        await migrationService.startMigration(articleIds);
+        await migrationService.startMigration(config);
       } catch (error) {
         // May fail due to initialization
       }
@@ -247,10 +270,12 @@ describe('MigrationService End-to-End Integration Tests', () => {
 
   describe('Migration Options', () => {
     it('should accept verifyIntegrity option', async () => {
+      const config = createTestConfig(['article-1'], {
+        verifyIntegrity: true,
+      });
+      
       try {
-        await migrationService.startMigration(['article-1'], {
-          verifyIntegrity: true,
-        });
+        await migrationService.startMigration(config);
       } catch (error) {
         // Expected to fail
       }
@@ -260,10 +285,12 @@ describe('MigrationService End-to-End Integration Tests', () => {
     });
 
     it('should accept maxRetries option', async () => {
+      const config = createTestConfig(['article-1'], {
+        maxRetries: 5,
+      });
+      
       try {
-        await migrationService.startMigration(['article-1'], {
-          maxRetries: 5,
-        });
+        await migrationService.startMigration(config);
       } catch (error) {
         // Expected to fail
       }
@@ -272,10 +299,12 @@ describe('MigrationService End-to-End Integration Tests', () => {
     });
 
     it('should accept batchSize option', async () => {
+      const config = createTestConfig(['article-1', 'article-2'], {
+        batchSize: 1,
+      });
+      
       try {
-        await migrationService.startMigration(['article-1', 'article-2'], {
-          batchSize: 1,
-        });
+        await migrationService.startMigration(config);
       } catch (error) {
         // Expected to fail
       }
@@ -284,8 +313,10 @@ describe('MigrationService End-to-End Integration Tests', () => {
     });
 
     it('should work with default options', async () => {
+      const config = createTestConfig(['article-1']);
+      
       try {
-        await migrationService.startMigration(['article-1']);
+        await migrationService.startMigration(config);
       } catch (error) {
         // Expected to fail
       }
@@ -322,7 +353,8 @@ describe('MigrationService End-to-End Integration Tests', () => {
       });
       
       // Trigger an error by starting without initialization
-      migrationService.startMigration(['article-1']).catch(() => {
+      const config = createTestConfig(['article-1']);
+      migrationService.startMigration(config).catch(() => {
         // Error is expected
       });
     });

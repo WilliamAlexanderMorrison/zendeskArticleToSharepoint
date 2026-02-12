@@ -318,21 +318,42 @@ export class ArticleFetcherService implements ArticleFetcher {
       throw new Error('Axios client not initialized');
     }
 
-    const response = await this.axiosClient.get('/api/v2/help_center/categories.json');
+    const allCategories: ZendeskCategory[] = [];
+    let page = 1;
+    let hasMore = true;
 
-    if (response.status < 200 || response.status >= 300) {
-      throw new Error(`Failed to fetch categories: ${response.status} ${response.statusText}`);
+    while (hasMore) {
+      const response = await this.axiosClient.get('/api/v2/help_center/categories.json', {
+        params: {
+          page,
+          per_page: 100
+        }
+      });
+
+      if (response.status < 200 || response.status >= 300) {
+        throw new Error(`Failed to fetch categories: ${response.status} ${response.statusText}`);
+      }
+
+      // Validate response structure
+      if (!response.data || typeof response.data !== 'object' || Array.isArray(response.data)) {
+        throw new MigrationError('Invalid response format: expected object with categories', 'INVALID_RESPONSE');
+      }
+
+      const categories = response.data.categories || [];
+      allCategories.push(...categories);
+
+      // Check if there are more pages
+      hasMore = response.data.next_page !== null;
+      page++;
+
+      // Add delay to respect rate limits
+      if (hasMore) {
+        await this.delay(appConfig.zendesk.rateLimitDelay);
+      }
     }
 
-    // Validate response structure
-    if (!response.data || typeof response.data !== 'object' || Array.isArray(response.data)) {
-      throw new MigrationError('Invalid response format: expected object with categories', 'INVALID_RESPONSE');
-    }
-
-    const categories = response.data.categories || [];
-    this.setCache(cacheKey, categories);
-    
-    return categories;
+    this.setCache(cacheKey, allCategories);
+    return allCategories;
   }
 
   /**
@@ -347,21 +368,42 @@ export class ArticleFetcherService implements ArticleFetcher {
       throw new Error('Axios client not initialized');
     }
 
-    const response = await this.axiosClient.get('/api/v2/help_center/sections.json');
+    const allSections: ZendeskSection[] = [];
+    let page = 1;
+    let hasMore = true;
 
-    if (response.status < 200 || response.status >= 300) {
-      throw new Error(`Failed to fetch sections: ${response.status} ${response.statusText}`);
+    while (hasMore) {
+      const response = await this.axiosClient.get('/api/v2/help_center/sections.json', {
+        params: {
+          page,
+          per_page: 100
+        }
+      });
+
+      if (response.status < 200 || response.status >= 300) {
+        throw new Error(`Failed to fetch sections: ${response.status} ${response.statusText}`);
+      }
+
+      // Validate response structure
+      if (!response.data || typeof response.data !== 'object' || Array.isArray(response.data)) {
+        throw new MigrationError('Invalid response format: expected object with sections', 'INVALID_RESPONSE');
+      }
+
+      const sections = response.data.sections || [];
+      allSections.push(...sections);
+
+      // Check if there are more pages
+      hasMore = response.data.next_page !== null;
+      page++;
+
+      // Add delay to respect rate limits
+      if (hasMore) {
+        await this.delay(appConfig.zendesk.rateLimitDelay);
+      }
     }
 
-    // Validate response structure
-    if (!response.data || typeof response.data !== 'object' || Array.isArray(response.data)) {
-      throw new MigrationError('Invalid response format: expected object with sections', 'INVALID_RESPONSE');
-    }
-
-    const sections = response.data.sections || [];
-    this.setCache(cacheKey, sections);
-    
-    return sections;
+    this.setCache(cacheKey, allSections);
+    return allSections;
   }
 
   /**
@@ -608,6 +650,70 @@ export class ArticleFetcherService implements ArticleFetcher {
     return {
       size: this.cache.size,
       keys: Array.from(this.cache.keys())
+    };
+  }
+
+  /**
+   * Debug method to dump raw Zendesk API responses to files
+   * Files are saved to debug/ directory and are gitignored
+   */
+  async dumpRawZendeskData(knowledgeBaseName: string): Promise<{
+    categoriesFile: string;
+    sectionsFile: string;
+    articlesFile: string;
+    hierarchyFile: string;
+    totalCategories: number;
+    totalSections: number;
+    totalArticles: number;
+  }> {
+    const fs = await import('fs/promises');
+    const path = await import('path');
+
+    // Create debug directory if it doesn't exist
+    const debugDir = path.join(process.cwd(), 'debug');
+    try {
+      await fs.mkdir(debugDir, { recursive: true });
+    } catch (error) {
+      // Directory might already exist
+    }
+
+    // Initialize client
+    await this.initializeClient();
+
+    // Fetch all data
+    const categories = await this.fetchCategories();
+    const sections = await this.fetchSections();
+    const articles = await this.fetchArticles();
+
+    // Build hierarchy
+    const hierarchy = this.buildHierarchy({
+      categories,
+      sections,
+      articles
+    });
+
+    // Generate timestamp for filenames
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+
+    // Write files
+    const categoriesFile = path.join(debugDir, `zendesk-categories-${timestamp}.json`);
+    const sectionsFile = path.join(debugDir, `zendesk-sections-${timestamp}.json`);
+    const articlesFile = path.join(debugDir, `zendesk-articles-${timestamp}.json`);
+    const hierarchyFile = path.join(debugDir, `zendesk-hierarchy-${timestamp}.json`);
+
+    await fs.writeFile(categoriesFile, JSON.stringify(categories, null, 2), 'utf-8');
+    await fs.writeFile(sectionsFile, JSON.stringify(sections, null, 2), 'utf-8');
+    await fs.writeFile(articlesFile, JSON.stringify(articles, null, 2), 'utf-8');
+    await fs.writeFile(hierarchyFile, JSON.stringify(hierarchy, null, 2), 'utf-8');
+
+    return {
+      categoriesFile,
+      sectionsFile,
+      articlesFile,
+      hierarchyFile,
+      totalCategories: categories.length,
+      totalSections: sections.length,
+      totalArticles: articles.length
     };
   }
 }

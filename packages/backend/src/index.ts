@@ -8,6 +8,7 @@ import helmet from 'helmet';
 import { appConfig, validateConfig } from './config';
 import articlesRouter from './api/routes/articles';
 import migrationRouter, { setWebSocketServer } from './api/routes/migration';
+import exportRouter from './api/routes/export';
 import { errorHandler, notFoundHandler } from './api/middleware/errorHandler';
 import { MigrationWebSocketServer } from './api/websocket/MigrationWebSocket';
 
@@ -55,6 +56,7 @@ app.get('/api', (_req, res) => {
       health: '/health',
       articles: '/api/articles',
       migration: '/api/migration',
+      export: '/api/export',
       websocket: 'ws://localhost:3000/ws/migration',
     },
   });
@@ -63,6 +65,7 @@ app.get('/api', (_req, res) => {
 // API routes
 app.use('/api/articles', articlesRouter);
 app.use('/api/migration', migrationRouter);
+app.use('/api/export', exportRouter);
 
 // Error handling middleware
 app.use(errorHandler);
