@@ -463,14 +463,14 @@ describe('ProgressDisplay', () => {
         processed: 50,
         successful: 48,
         failed: 2,
-        currentFile: 'test-article.html',
+        currentOperation: 'test-article.html',
       },
       sharePointUpload: {
         enabled: true,
         processed: 50,
         successful: 45,
         failed: 5,
-        currentFile: 'another-article.html',
+        currentOperation: 'another-article.html',
       },
     };
 

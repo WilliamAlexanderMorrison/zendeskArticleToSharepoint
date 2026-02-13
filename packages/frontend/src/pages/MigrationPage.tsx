@@ -63,7 +63,7 @@ export function MigrationPage() {
     },
     onComplete: (progress: MigrationProgress) => {
       console.log('Migration completed:', progress);
-      setViewMode('summary');
+      // Don't automatically switch to summary - let user acknowledge completion
     },
     onError: (error: Error) => {
       console.error('Migration error:', error);
@@ -472,6 +472,7 @@ export function MigrationPage() {
             <ProgressDisplay
               progress={progress}
               onCancel={isActive ? handleCancelMigration : undefined}
+              isComplete={!isActive && progress.processedArticles === progress.totalArticles}
             />
 
             {progress.errors.length > 0 && (
@@ -503,7 +504,13 @@ export function MigrationPage() {
                   className="btn btn-primary"
                   onClick={handleViewResults}
                 >
-                  View Results
+                  View Summary
+                </button>
+                <button
+                  className="btn btn-secondary"
+                  onClick={handleBackToSelection}
+                >
+                  Start New Migration
                 </button>
               </div>
             )}

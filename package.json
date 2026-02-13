@@ -1,6 +1,6 @@
 {
   "name": "zendesk-sharepoint-migration",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Zendesk to SharePoint Knowledge Base Migration Application",
   "private": true,
   "workspaces": [
@@ -17,7 +17,9 @@
     "test": "npm run test --workspaces",
     "test:watch": "npm run test:watch --workspaces",
     "lint": "npm run lint --workspaces",
-    "clean": "npm run clean --workspaces"
+    "clean": "npm run clean --workspaces",
+    "version:sync": "node scripts/sync-version.js",
+    "postversion": "npm run version:sync"
   },
   "devDependencies": {
     "concurrently": "^9.2.1",

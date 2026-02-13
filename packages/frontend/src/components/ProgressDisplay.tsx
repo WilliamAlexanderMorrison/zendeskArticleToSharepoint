@@ -145,10 +145,6 @@ export const ProgressDisplay: React.FC<ProgressDisplayProps> = ({
                   <h5 className="operation-name">Local Export</h5>
                 </div>
                 <div className="operation-stats">
-                  <div className="operation-stat">
-                    <span className="stat-label">Processed:</span>
-                    <span className="stat-value">{progress.localExport?.processed ?? 0}</span>
-                  </div>
                   <div className="operation-stat stat-success">
                     <span className="stat-label">Successful:</span>
                     <span className="stat-value">{progress.localExport?.successful ?? 0}</span>
@@ -158,10 +154,10 @@ export const ProgressDisplay: React.FC<ProgressDisplayProps> = ({
                     <span className="stat-value">{progress.localExport?.failed ?? 0}</span>
                   </div>
                 </div>
-                {!isComplete && progress.localExport?.currentFile && (
+                {!isComplete && progress.localExport?.currentOperation && (
                   <div className="operation-current">
                     <span className="current-label">Current:</span>
-                    <span className="current-file">{progress.localExport.currentFile}</span>
+                    <span className="current-file">{progress.localExport.currentOperation}</span>
                   </div>
                 )}
               </div>
@@ -175,10 +171,6 @@ export const ProgressDisplay: React.FC<ProgressDisplayProps> = ({
                   <h5 className="operation-name">SharePoint Upload</h5>
                 </div>
                 <div className="operation-stats">
-                  <div className="operation-stat">
-                    <span className="stat-label">Processed:</span>
-                    <span className="stat-value">{progress.sharePointUpload?.processed ?? 0}</span>
-                  </div>
                   <div className="operation-stat stat-success">
                     <span className="stat-label">Successful:</span>
                     <span className="stat-value">{progress.sharePointUpload?.successful ?? 0}</span>
@@ -188,10 +180,10 @@ export const ProgressDisplay: React.FC<ProgressDisplayProps> = ({
                     <span className="stat-value">{progress.sharePointUpload?.failed ?? 0}</span>
                   </div>
                 </div>
-                {!isComplete && progress.sharePointUpload?.currentFile && (
+                {!isComplete && progress.sharePointUpload?.currentOperation && (
                   <div className="operation-current">
                     <span className="current-label">Current:</span>
-                    <span className="current-file">{progress.sharePointUpload.currentFile}</span>
+                    <span className="current-file">{progress.sharePointUpload.currentOperation}</span>
                   </div>
                 )}
               </div>
@@ -234,10 +226,6 @@ export const ProgressDisplay: React.FC<ProgressDisplayProps> = ({
                 <h5 className="operation-name">Local Export</h5>
               </div>
               <div className="operation-stats">
-                <div className="operation-stat">
-                  <span className="stat-label">Processed:</span>
-                  <span className="stat-value">{progress.localExport?.processed ?? 0}</span>
-                </div>
                 <div className="operation-stat stat-success">
                   <span className="stat-label">Successful:</span>
                   <span className="stat-value">{progress.localExport?.successful ?? 0}</span>
@@ -247,10 +235,10 @@ export const ProgressDisplay: React.FC<ProgressDisplayProps> = ({
                   <span className="stat-value">{progress.localExport?.failed ?? 0}</span>
                 </div>
               </div>
-              {!isComplete && progress.localExport?.currentFile && (
+              {!isComplete && progress.localExport?.currentOperation && (
                 <div className="operation-current">
                   <span className="current-label">Current:</span>
-                  <span className="current-file">{progress.localExport.currentFile}</span>
+                  <span className="current-file">{progress.localExport.currentOperation}</span>
                 </div>
               )}
             </div>
@@ -262,10 +250,6 @@ export const ProgressDisplay: React.FC<ProgressDisplayProps> = ({
                 <h5 className="operation-name">SharePoint Upload</h5>
               </div>
               <div className="operation-stats">
-                <div className="operation-stat">
-                  <span className="stat-label">Processed:</span>
-                  <span className="stat-value">{progress.sharePointUpload?.processed ?? 0}</span>
-                </div>
                 <div className="operation-stat stat-success">
                   <span className="stat-label">Successful:</span>
                   <span className="stat-value">{progress.sharePointUpload?.successful ?? 0}</span>
@@ -275,10 +259,10 @@ export const ProgressDisplay: React.FC<ProgressDisplayProps> = ({
                   <span className="stat-value">{progress.sharePointUpload?.failed ?? 0}</span>
                 </div>
               </div>
-              {!isComplete && progress.sharePointUpload?.currentFile && (
+              {!isComplete && progress.sharePointUpload?.currentOperation && (
                 <div className="operation-current">
                   <span className="current-label">Current:</span>
-                  <span className="current-file">{progress.sharePointUpload.currentFile}</span>
+                  <span className="current-file">{progress.sharePointUpload.currentOperation}</span>
                 </div>
               )}
             </div>

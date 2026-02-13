@@ -52,14 +52,12 @@ describe('ProgressDisplay Property-Based Tests', () => {
               startTime: new Date(),
               localExport: {
                 enabled: true,
-                processed: validProcessed,
                 successful: adjustedSuccessful,
                 failed: validFailed,
-                currentFile: 'test-article.html',
+                currentOperation: 'test-article.html',
               },
               sharePointUpload: {
                 enabled: false,
-                processed: 0,
                 successful: 0,
                 failed: 0,
               },
@@ -74,17 +72,14 @@ describe('ProgressDisplay Property-Based Tests', () => {
             // Verify the displayed counts match the actual progress
             const statValues = container.querySelectorAll('.local-export-card .operation-stat .stat-value');
             
-            // Should have 3 stat values: processed, successful, failed
-            expect(statValues.length).toBe(3);
-            
-            // Verify processed count
-            expect(statValues[0].textContent).toBe(validProcessed.toString());
+            // Should have 2 stat values: successful, failed
+            expect(statValues.length).toBe(2);
             
             // Verify successful count
-            expect(statValues[1].textContent).toBe(adjustedSuccessful.toString());
+            expect(statValues[0].textContent).toBe(adjustedSuccessful.toString());
             
             // Verify failed count
-            expect(statValues[2].textContent).toBe(validFailed.toString());
+            expect(statValues[1].textContent).toBe(validFailed.toString());
 
             // Property: The sum of successful and failed should not exceed processed
             expect(adjustedSuccessful + validFailed).toBeLessThanOrEqual(validProcessed);
@@ -120,13 +115,11 @@ describe('ProgressDisplay Property-Based Tests', () => {
               startTime: new Date(),
               localExport: {
                 enabled: true,
-                processed: 0,
                 successful: 0,
                 failed: 0,
               },
               sharePointUpload: {
                 enabled: false,
-                processed: 0,
                 successful: 0,
                 failed: 0,
               },
@@ -148,7 +141,6 @@ describe('ProgressDisplay Property-Based Tests', () => {
                 failedUploads: validFailed,
                 localExport: {
                   ...currentProgress.localExport!,
-                  processed: validProcessed,
                   successful: adjustedSuccessful,
                   failed: validFailed,
                 },
@@ -159,9 +151,8 @@ describe('ProgressDisplay Property-Based Tests', () => {
               // Verify the displayed counts are accurate after each update
               const statValues = container.querySelectorAll('.local-export-card .operation-stat .stat-value');
               
-              expect(statValues[0].textContent).toBe(validProcessed.toString());
-              expect(statValues[1].textContent).toBe(adjustedSuccessful.toString());
-              expect(statValues[2].textContent).toBe(validFailed.toString());
+              expect(statValues[0].textContent).toBe(adjustedSuccessful.toString());
+              expect(statValues[1].textContent).toBe(validFailed.toString());
 
               // Property: Progress counts should be monotonically increasing or stable
               // (never decrease during an active migration)
@@ -221,17 +212,15 @@ describe('ProgressDisplay Property-Based Tests', () => {
               startTime: new Date(),
               localExport: {
                 enabled: true,
-                processed: validLocalProcessed,
                 successful: adjustedLocalSuccessful,
                 failed: validLocalFailed,
-                currentFile: 'local-article.html',
+                currentOperation: 'local-article.html',
               },
               sharePointUpload: {
                 enabled: true,
-                processed: validSharePointProcessed,
                 successful: adjustedSharePointSuccessful,
                 failed: validSharePointFailed,
-                currentFile: 'sharepoint-article.html',
+                currentOperation: 'sharepoint-article.html',
               },
             };
 
@@ -246,15 +235,13 @@ describe('ProgressDisplay Property-Based Tests', () => {
 
             // Verify local export counts
             const localStatValues = localExportCard!.querySelectorAll('.operation-stat .stat-value');
-            expect(localStatValues[0].textContent).toBe(validLocalProcessed.toString());
-            expect(localStatValues[1].textContent).toBe(adjustedLocalSuccessful.toString());
-            expect(localStatValues[2].textContent).toBe(validLocalFailed.toString());
+            expect(localStatValues[0].textContent).toBe(adjustedLocalSuccessful.toString());
+            expect(localStatValues[1].textContent).toBe(validLocalFailed.toString());
 
             // Verify SharePoint upload counts
             const sharePointStatValues = sharePointCard!.querySelectorAll('.operation-stat .stat-value');
-            expect(sharePointStatValues[0].textContent).toBe(validSharePointProcessed.toString());
-            expect(sharePointStatValues[1].textContent).toBe(adjustedSharePointSuccessful.toString());
-            expect(sharePointStatValues[2].textContent).toBe(validSharePointFailed.toString());
+            expect(sharePointStatValues[0].textContent).toBe(adjustedSharePointSuccessful.toString());
+            expect(sharePointStatValues[1].textContent).toBe(validSharePointFailed.toString());
 
             // Property: Each operation's counts should be independent and accurate
             expect(adjustedLocalSuccessful + validLocalFailed).toBeLessThanOrEqual(validLocalProcessed);
@@ -284,14 +271,12 @@ describe('ProgressDisplay Property-Based Tests', () => {
               startTime: new Date(),
               localExport: {
                 enabled: true,
-                processed,
                 successful: processed,
                 failed: 0,
-                currentFile,
+                currentOperation: currentFile,
               },
               sharePointUpload: {
                 enabled: false,
-                processed: 0,
                 successful: 0,
                 failed: 0,
               },
@@ -326,14 +311,12 @@ describe('ProgressDisplay Property-Based Tests', () => {
               startTime: new Date(),
               localExport: {
                 enabled: true,
-                processed: totalArticles,
                 successful: totalArticles,
                 failed: 0,
-                currentFile,
+                currentOperation: currentFile,
               },
               sharePointUpload: {
                 enabled: false,
-                processed: 0,
                 successful: 0,
                 failed: 0,
               },
@@ -400,13 +383,12 @@ describe('ProgressDisplay Property-Based Tests', () => {
               startTime: new Date(),
               localExport: {
                 enabled: true,
-                processed: validProcessed,
                 successful: validProcessed - validFailed,
                 failed: validFailed,
+                errors: []
               },
               sharePointUpload: {
                 enabled: false,
-                processed: 0,
                 successful: 0,
                 failed: 0,
               },
@@ -465,13 +447,12 @@ describe('ProgressDisplay Property-Based Tests', () => {
               startTime: new Date(),
               localExport: {
                 enabled: true,
-                processed: 0,
                 successful: 0,
                 failed: 0,
+                errors: []
               },
               sharePointUpload: {
                 enabled: false,
-                processed: 0,
                 successful: 0,
                 failed: 0,
               },
@@ -505,7 +486,6 @@ describe('ProgressDisplay Property-Based Tests', () => {
                 errors: allErrors,
                 localExport: {
                   ...currentProgress.localExport!,
-                  processed: cumulativeFailed,
                   failed: cumulativeFailed,
                 },
               };
@@ -575,13 +555,12 @@ describe('ProgressDisplay Property-Based Tests', () => {
               startTime: new Date(),
               localExport: {
                 enabled: true,
-                processed: validLocalFailed,
                 successful: 0,
                 failed: validLocalFailed,
+                errors: []
               },
               sharePointUpload: {
                 enabled: true,
-                processed: validSharePointFailed,
                 successful: 0,
                 failed: validSharePointFailed,
               },
@@ -649,13 +628,12 @@ describe('ProgressDisplay Property-Based Tests', () => {
               startTime: new Date(),
               localExport: {
                 enabled: true,
-                processed: localErrors.length,
                 successful: 0,
                 failed: localErrors.length,
+                errors: []
               },
               sharePointUpload: {
                 enabled: true,
-                processed: sharePointErrors.length,
                 successful: 0,
                 failed: sharePointErrors.length,
               },
@@ -698,13 +676,12 @@ describe('ProgressDisplay Property-Based Tests', () => {
               startTime: new Date(),
               localExport: {
                 enabled: true,
-                processed: validProcessed,
                 successful: validProcessed,
                 failed: 0,
+                errors: []
               },
               sharePointUpload: {
                 enabled: false,
-                processed: 0,
                 successful: 0,
                 failed: 0,
               },
