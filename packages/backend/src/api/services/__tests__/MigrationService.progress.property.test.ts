@@ -46,6 +46,12 @@ describe('MigrationService Progress Event Emission - Property Tests', () => {
             { minLength: 1, maxLength: 20 }
           ),
           async (articles) => {
+            // Ensure generated IDs are unique so lookups are deterministic
+            const uniqueArticles = articles.map((article, index) => ({
+              ...article,
+              id: `unique_id_${index}`
+            }));
+
             // Setup
             const service = new MigrationService();
             const progressEvents: MigrationProgress[] = [];
@@ -63,7 +69,7 @@ describe('MigrationService Progress Event Emission - Property Tests', () => {
             // Setup mocks
             (mockArticleFetcher.fetchArticleContent as jest.Mock) = jest.fn()
               .mockImplementation((id: string) => {
-                const article = articles.find(a => a.id === id);
+                const article = uniqueArticles.find(a => a.id === id);
                 return Promise.resolve({
                   id,
                   title: article?.title || 'Test Article',
@@ -88,7 +94,7 @@ describe('MigrationService Progress Event Emission - Property Tests', () => {
 
             (mockLocalExportService.exportArticle as jest.Mock) = jest.fn()
               .mockImplementation((article: any) => {
-                const articleData = articles.find(a => a.id === article.id);
+                const articleData = uniqueArticles.find(a => a.id === article.id);
                 return Promise.resolve({
                   success: articleData?.success ?? true,
                   filePath: `/test/${article.title}.md`,
@@ -126,13 +132,13 @@ describe('MigrationService Progress Event Emission - Property Tests', () => {
             }
 
             // Execute
-            for (const article of articles) {
+            for (const article of uniqueArticles) {
               await (service as any).processArticle(article.id, {});
             }
 
             // Verify: Should have at least 2 events per article (before + after)
             // Each article generates: 1 event before export + 1 event after export
-            const expectedMinEvents = articles.length * 2;
+            const expectedMinEvents = uniqueArticles.length * 2;
             expect(progressEvents.length).toBeGreaterThanOrEqual(expectedMinEvents);
 
             // Verify: Progress events were actually captured
@@ -155,8 +161,8 @@ describe('MigrationService Progress Event Emission - Property Tests', () => {
 
             // Verify: Final counters match expected values
             const finalEvent = progressEvents[progressEvents.length - 1];
-            const expectedSuccessful = articles.filter(a => a.success).length;
-            const expectedFailed = articles.filter(a => !a.success).length;
+            const expectedSuccessful = uniqueArticles.filter(a => a.success).length;
+            const expectedFailed = uniqueArticles.filter(a => !a.success).length;
             
             expect(finalEvent.localExport?.successful).toBe(expectedSuccessful);
             expect(finalEvent.localExport?.failed).toBe(expectedFailed);
@@ -192,7 +198,7 @@ describe('MigrationService Progress Event Emission - Property Tests', () => {
             // Ensure unique IDs by appending index
             const uniqueArticles = articles.map((article, index) => ({
               ...article,
-              id: `${article.id}-${index}`
+              id: `unique_id_${index}`
             }));
             
             // Setup
@@ -339,7 +345,7 @@ describe('MigrationService Progress Event Emission - Property Tests', () => {
             // Ensure unique IDs by appending index
             const uniqueArticles = articles.map((article, index) => ({
               ...article,
-              id: `${article.id}-${index}`
+              id: `unique_id_${index}`
             }));
             
             // Setup
@@ -484,6 +490,12 @@ describe('MigrationService Progress Event Emission - Property Tests', () => {
             { minLength: 1, maxLength: 10 }
           ),
           async (articles) => {
+            // Ensure generated IDs are unique so lookups are deterministic
+            const uniqueArticles = articles.map((article, index) => ({
+              ...article,
+              id: `unique_id_${index}`
+            }));
+
             // Setup
             const service = new MigrationService();
             const progressEvents: MigrationProgress[] = [];
@@ -501,7 +513,7 @@ describe('MigrationService Progress Event Emission - Property Tests', () => {
             // Setup mocks
             (mockArticleFetcher.fetchArticleContent as jest.Mock) = jest.fn()
               .mockImplementation((id: string) => {
-                const article = articles.find(a => a.id === id);
+                const article = uniqueArticles.find(a => a.id === id);
                 return Promise.resolve({
                   id,
                   title: article?.title || 'Test Article',
@@ -526,7 +538,7 @@ describe('MigrationService Progress Event Emission - Property Tests', () => {
 
             (mockLocalExportService.exportArticle as jest.Mock) = jest.fn()
               .mockImplementation((article: any) => {
-                const articleData = articles.find(a => a.id === article.id);
+                const articleData = uniqueArticles.find(a => a.id === article.id);
                 return Promise.resolve({
                   success: articleData?.success ?? true,
                   filePath: `/test/${article.title}.md`,
@@ -564,7 +576,7 @@ describe('MigrationService Progress Event Emission - Property Tests', () => {
             }
 
             // Execute
-            for (const article of articles) {
+            for (const article of uniqueArticles) {
               await (service as any).processArticle(article.id, {});
             }
 
@@ -577,7 +589,7 @@ describe('MigrationService Progress Event Emission - Property Tests', () => {
               const currentOp = event.localExport!.currentOperation!;
               
               // Should contain the article title
-              const matchingArticle = articles.find(a => currentOp.includes(a.title));
+              const matchingArticle = uniqueArticles.find(a => currentOp.includes(a.title));
               expect(matchingArticle).toBeDefined();
               
               // The currentOperation format is "Exporting {title}" so we extract the title part
@@ -620,6 +632,12 @@ describe('MigrationService Progress Event Emission - Property Tests', () => {
             { minLength: 1, maxLength: 10 }
           ),
           async (articles) => {
+            // Ensure generated IDs are unique so lookups are deterministic
+            const uniqueArticles = articles.map((article, index) => ({
+              ...article,
+              id: `unique_id_${index}`
+            }));
+
             // Setup
             const service = new MigrationService();
             const progressEvents: MigrationProgress[] = [];
@@ -638,7 +656,7 @@ describe('MigrationService Progress Event Emission - Property Tests', () => {
             // Setup mocks
             (mockArticleFetcher.fetchArticleContent as jest.Mock) = jest.fn()
               .mockImplementation((id: string) => {
-                const article = articles.find(a => a.id === id);
+                const article = uniqueArticles.find(a => a.id === id);
                 return Promise.resolve({
                   id,
                   title: article?.title || 'Test Article',
@@ -663,9 +681,10 @@ describe('MigrationService Progress Event Emission - Property Tests', () => {
 
             (mockLocalExportService.exportArticle as jest.Mock) = jest.fn()
               .mockImplementation((article: any) => {
-                const articleData = articles.find(a => a.id === article.id);
+                const articleData = uniqueArticles.find(a => a.id === article.id) ??
+                  uniqueArticles.find(a => a.title === article.title);
                 return Promise.resolve({
-                  success: articleData?.localSuccess ?? true,
+                  success: articleData ? articleData.localSuccess : false,
                   filePath: `/test/${article.title}.md`,
                   timestamp: new Date(),
                   error: articleData?.localSuccess === false ? {
@@ -677,11 +696,9 @@ describe('MigrationService Progress Event Emission - Property Tests', () => {
 
             mockSharePointUploader.uploadFile.mockImplementation((filePath: string) => {
               // Extract article ID from the file path format: Quinn/{title}-{id}.md
-              const idMatch = filePath.match(/-([^-]+)\.md$/);
-              const id = idMatch ? idMatch[1] : '';
-              const articleData = articles.find(a => a.id === id);
+              const articleData = uniqueArticles.find(a => filePath.endsWith(`${a.id}.md`));
               return Promise.resolve({
-                success: articleData?.sharePointSuccess ?? true,
+                success: articleData ? articleData.sharePointSuccess : false,
                 error: articleData?.sharePointSuccess === false ? 'Upload failed' : undefined
               });
             });
@@ -723,7 +740,7 @@ describe('MigrationService Progress Event Emission - Property Tests', () => {
             }
 
             // Execute
-            for (const article of articles) {
+            for (const article of uniqueArticles) {
               await (service as any).processArticle(article.id, {});
             }
 
@@ -735,8 +752,8 @@ describe('MigrationService Progress Event Emission - Property Tests', () => {
             expect(eventsWithBothOperations.length).toBeGreaterThan(0);
 
             // Verify: Both operations should have been called
-            expect(mockLocalExportService.exportArticle).toHaveBeenCalledTimes(articles.length);
-            expect(mockSharePointUploader.uploadFile).toHaveBeenCalledTimes(articles.length);
+            expect(mockLocalExportService.exportArticle).toHaveBeenCalledTimes(uniqueArticles.length);
+            expect(mockSharePointUploader.uploadFile).toHaveBeenCalledTimes(uniqueArticles.length);
 
             // Verify: Final event should have updated counters for both operations
             // Note: SharePoint counters are updated but events aren't emitted after each operation
@@ -941,7 +958,7 @@ describe('MigrationService Progress Event Emission - Property Tests', () => {
             // Ensure unique IDs by appending index
             const uniqueArticles = articles.map((article, index) => ({
               ...article,
-              id: `${article.id}-${index}`
+              id: `unique_id_${index}`
             }));
             
             // Setup
