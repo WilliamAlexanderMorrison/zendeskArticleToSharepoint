@@ -44,17 +44,17 @@ export interface MigrationProgress {
   estimatedCompletion?: Date;
   localExport?: {
     enabled: boolean;
-    processed: number;
     successful: number;
     failed: number;
-    currentFile?: string;
+    currentOperation?: string;
+    errors: any[];
   };
   sharePointUpload?: {
     enabled: boolean;
-    processed: number;
     successful: number;
     failed: number;
-    currentFile?: string;
+    currentOperation?: string;
+    hasAuthError?: boolean;
   };
 }
 

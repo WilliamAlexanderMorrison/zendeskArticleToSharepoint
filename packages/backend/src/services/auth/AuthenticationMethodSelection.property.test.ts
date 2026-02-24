@@ -239,7 +239,18 @@ describe('Property 13: Authentication Method Selection', () => {
 
           // Authenticate with both services
           await freshAuthManager.authenticateZendesk(zendeskCreds);
-          await freshAuthManager.authenticateSharePoint(sharepointCreds);
+          const spResult = await freshAuthManager.authenticateSharePoint(sharepointCreds);
+
+          // If SharePoint validation failed (e.g., empty library name), skip OAuth verification
+          if (!spResult.success && spResult.error?.toLowerCase().includes('required')) {
+            // Validation error - OAuth was never attempted, which is correct behavior
+            // Just verify Zendesk used the correct method
+            const zendeskCalls = freshMockAxios.get.mock.calls.filter((call: any) => 
+              call[0].includes('zendesk.com')
+            );
+            expect(zendeskCalls.length).toBeGreaterThan(0);
+            return;
+          }
 
           // Verify Zendesk used GET (for API token validation) not POST (OAuth)
           const zendeskCalls = freshMockAxios.get.mock.calls.filter((call: any) => 

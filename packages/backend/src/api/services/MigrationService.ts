@@ -91,7 +91,30 @@ export class MigrationService extends EventEmitter {
    * Get current migration progress
    */
   getProgress(): MigrationProgress {
-    return { ...this.progress };
+    // Deep copy with proper Date handling
+    const copy = JSON.parse(JSON.stringify(this.progress));
+    
+    // Restore Date objects
+    if (copy.startTime) {
+      copy.startTime = new Date(copy.startTime);
+    }
+    if (copy.estimatedCompletion) {
+      copy.estimatedCompletion = new Date(copy.estimatedCompletion);
+    }
+    if (copy.errors) {
+      copy.errors = copy.errors.map((err: any) => ({
+        ...err,
+        timestamp: new Date(err.timestamp)
+      }));
+    }
+    if (copy.localExport?.errors) {
+      copy.localExport.errors = copy.localExport.errors.map((err: any) => ({
+        ...err,
+        timestamp: new Date(err.timestamp)
+      }));
+    }
+    
+    return copy;
   }
 
   /**
@@ -458,6 +481,9 @@ export class MigrationService extends EventEmitter {
             this.progress.localExport.currentOperation = `Exporting ${article.title}`;
           }
           
+          // Emit progress event to show current file being exported
+          this.emit('progress', this.getProgress());
+          
           const exportResult = await this.localExportService.exportArticle(
             {
               id: article.id,
@@ -472,11 +498,16 @@ export class MigrationService extends EventEmitter {
             localExportSuccess = true;
             if (this.progress.localExport) {
               this.progress.localExport.successful++;
+              this.progress.localExport.currentOperation = undefined;
             }
             this.addAuditLog('info', `Article ${articleId} exported successfully to ${exportResult.filePath}`, articleId);
+            
+            // Emit progress event after successful export
+            this.emit('progress', this.getProgress());
           } else {
             if (this.progress.localExport) {
               this.progress.localExport.failed++;
+              this.progress.localExport.currentOperation = undefined;
               this.progress.localExport.errors.push({
                 articleId,
                 articleTitle: article.title,
@@ -488,12 +519,16 @@ export class MigrationService extends EventEmitter {
               });
             }
             this.addAuditLog('error', `Article ${articleId} export failed: ${exportResult.error?.message}`, articleId);
+            
+            // Emit progress event after failed export
+            this.emit('progress', this.getProgress());
           }
         } catch (error) {
           // Error isolation - local export failure doesn't prevent SharePoint upload (Requirement 5.5)
           const errorMessage = error instanceof Error ? error.message : 'Unknown error';
           if (this.progress.localExport) {
             this.progress.localExport.failed++;
+            this.progress.localExport.currentOperation = undefined;
             this.progress.localExport.errors.push({
               articleId,
               articleTitle: article.title,
@@ -504,6 +539,9 @@ export class MigrationService extends EventEmitter {
             });
           }
           this.addAuditLog('error', `Article ${articleId} export error: ${errorMessage}`, articleId, error);
+          
+          // Emit progress event after export error
+          this.emit('progress', this.getProgress());
         }
       }
 
@@ -517,6 +555,9 @@ export class MigrationService extends EventEmitter {
           }
           this.failedArticleIds.push(articleId);
           this.addAuditLog('warning', `Article ${articleId} SharePoint upload skipped due to authentication failure`, articleId);
+          
+          // Emit progress event after skipping SharePoint upload
+          this.emit('progress', this.getProgress());
         } else {
           try {
             if (this.progress.sharePointUpload) {

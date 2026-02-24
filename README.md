@@ -214,16 +214,3 @@ For support and questions:
 1. Check the documentation in the `/docs` folder
 2. Review existing issues in the GitHub repository
 3. Create a new issue with detailed information about your problem
-
-## Roadmap
-
-- [x] Project structure and core interfaces
-- [ ] Authentication manager service
-- [ ] Article fetcher service
-- [ ] Content converter service
-- [ ] SharePoint uploader service
-- [ ] React frontend components
-- [ ] Real-time progress tracking
-- [ ] End-to-end integration
-- [ ] Performance optimization
-- [ ] Advanced error handling
