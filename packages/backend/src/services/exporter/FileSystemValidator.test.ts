@@ -121,6 +121,13 @@ describe('FileSystemValidator - Unit Tests', () => {
           console.log('Skipping read-only test on Windows');
         }
       } else {
+        // Root can bypass file permission bits on Unix-like systems, which makes
+        // this scenario non-deterministic in CI containers that run as uid 0.
+        if (typeof process.getuid === 'function' && process.getuid() === 0) {
+          console.log('Skipping read-only test on Unix when running as root');
+          return;
+        }
+
         try {
           await fs.chmod(readOnlyDir, 0o444); // Read-only
 
@@ -301,9 +308,14 @@ describe('FileSystemValidator - Unit Tests', () => {
 
   describe('Edge Cases - Permission Errors', () => {
     it('should handle access denied errors', async () => {
-      // This test is platform-specific and may not work in all environments
-      // We're testing that the validator handles permission errors gracefully
-      
+      // This test is platform-specific and may not work in all environments.
+      // Root can access /root on Unix-like systems, which would invalidate
+      // the expectation that access should be denied.
+      if (os.platform() !== 'win32' && typeof process.getuid === 'function' && process.getuid() === 0) {
+        console.log('Skipping access denied test on Unix when running as root');
+        return;
+      }
+
       const restrictedPath = os.platform() === 'win32'
         ? 'C:\\System Volume Information'
         : '/root';
